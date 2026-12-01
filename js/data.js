@@ -897,8 +897,8 @@ function getDefaultAthletes() {
             workoutPlan: createAttackTemplate(),
         },
         {
-            id: 'ath_maya',
-            name: 'Maya Carter',
+            id: 'dan_kuhns',
+            name: 'Dan Kuhns',
             nickname: 'Lockdown',
             position: 'Defense',
             planTitle: "Maya's Lockdown Defense Plan",
