@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lax Performance Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body
+    class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-200">
+    <div class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+        <!-- Top Utility Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex items-center gap-2.5">
+                <div
+                    class="w-9 h-9 rounded-xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center text-brand-400 shadow-lg shadow-brand-500/10">
+                    <i class="fa-solid fa-bolt text-base"></i>
+                </div>
+                <div>
+                    <div class="text-sm font-bold tracking-tight text-white flex items-center gap-2">
+                        Lax Performance Hub
+                        <span
+                            class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">Multi-Athlete</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Off-Season Development Training Tracker</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- View Switcher -->
+                <div class="inline-flex bg-slate-900 border border-slate-800 rounded-xl p-1" role="tablist"
+                    aria-label="Workspace view">
+                    <button id="view-workouts-btn" onclick="switchWorkspaceView('workouts')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-brand-600 text-white shadow">
+                        <i class="fa-solid fa-clipboard-check"></i> Workouts
+                    </button>
+                    <button id="view-overview-btn" onclick="switchWorkspaceView('overview')"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-chart-simple"></i> Team Overview
+                    </button>
+                </div>
+
+                <button onclick="openTimerModal()"
+                    class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold rounded-xl border border-slate-800 transition flex items-center gap-2">
+                    <i class="fa-solid fa-stopwatch text-brand-400"></i>
+                    <span>Timer</span>
+                    <span id="header-timer-badge"
+                        class="hidden font-mono text-[11px] px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300">00:30</span>
+                </button>
+                <button onclick="openKneeGuide()"
+                    class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold rounded-xl border border-slate-800 transition flex items-center gap-2">
+                    <i class="fa-solid fa-shield-heart text-amber-400"></i> Warm-Up
+                </button>
+                <button onclick="openDataModal()"
+                    class="px-3 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold rounded-xl border border-slate-800 transition flex items-center gap-1.5"
+                    title="Backup, Archive &amp; Export">
+                    <i class="fa-solid fa-box-archive"></i>
+                    <span class="hidden sm:inline">Archive / Export</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Multi-Athlete Selector Panel -->
+        <section aria-label="Athlete Selector"
+            class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-xl no-print">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-brand-400"></i>
+                        Select Athletes
+                    </h2>
+                    <span id="selected-count-pill"
+                        class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">
+                        1 Selected
+                    </span>
+                    <span class="text-xs text-slate-500 hidden md:inline">Click athletes to toggle multi-select, or
+                        solo-focus one athlete</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Quick Filters -->
+                    <button onclick="selectAllAthletes()"
+                        class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium border border-slate-700/80 transition">
+                        Select All
+                    </button>
+                    <select id="position-filter-select" onchange="selectByPosition(this.value)"
+                        aria-label="Quick select by position"
+                        class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 text-slate-300 text-xs font-medium border border-slate-700/80 transition focus:outline-none focus:border-brand-500">
+                        <option value="">Select Position...</option>
+                        <option value="Attack">All Attack</option>
+                        <option value="Midfield">All Midfield</option>
+                        <option value="Defense">All Defense</option>
+                        <option value="Goalie">All Goalies</option>
+                    </select>
+                    <button onclick="openAthleteModal()"
+                        class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-md shadow-brand-600/20">
+                        <i class="fa-solid fa-user-plus"></i> Add Athlete
+                    </button>
+                </div>
+            </div>
+
+            <!-- Athlete Chips Grid -->
+            <div id="athlete-selector-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Dynamic Active Selection Hero Header -->
+        <header id="hero-header"
+            class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+            <!-- Populated by JS -->
+        </header>
+
+        <!-- WORKOUTS VIEW -->
+        <div id="workouts-view" class="space-y-6">
+            <!-- Day Navigation + Layout Mode Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+                <nav aria-label="Days of the week" id="day-tabs"
+                    class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin flex-1 min-w-0">
+                    <!-- Populated by JS -->
+                </nav>
+
+                <!-- Multi-Athlete Layout Switcher (visible when >= 2 athletes selected) -->
+                <div id="multi-layout-controls"
+                    class="hidden items-center gap-2 bg-slate-900 border border-slate-800 rounded-2xl p-1.5">
+                    <span
+                        class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pl-2 hidden sm:inline">Group
+                        View:</span>
+                    <button id="layout-split-btn" onclick="setMultiLayout('split')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 bg-slate-800 text-white">
+                        <i class="fa-solid fa-columns"></i> Split Cards
+                    </button>
+                    <button id="layout-unified-btn" onclick="setMultiLayout('unified')"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-layer-group"></i> Coach Board
+                    </button>
+                </div>
+            </div>
+
+            <!-- Athletic Movement Day Tabs (beneath days of the week) -->
+            <nav aria-label="Athletic movement days" id="movement-day-tabs"
+                class="hidden flex-wrap items-center gap-2 no-print">
+                <!-- Populated by JS -->
+            </nav>
+
+            <!-- Main Day View Container -->
+            <main id="day-view-container" class="space-y-6">
+                <!-- Populated by JS -->
+            </main>
+        </div>
+
+        <!-- TEAM OVERVIEW / ANALYTICS VIEW -->
+        <section id="overview-view" class="hidden space-y-6">
+            <!-- Populated by JS -->
+        </section>
+    </div>
+
+    <!-- Daily Warm-Up Modal -->
+    <div id="knee-guide-modal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+        role="dialog" aria-modal="true" aria-labelledby="knee-guide-title">
+        <div
+            class="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="p-2.5 bg-brand-500/20 text-brand-400 rounded-xl border border-brand-500/30 shrink-0">
+                        <i class="fa-solid fa-shield-heart text-xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 id="knee-guide-title" class="text-xl font-bold text-white truncate">Daily Warm-Up</h2>
+                        <p id="knee-guide-subtitle" class="text-slate-400 text-xs truncate">Mandatory Pre &amp;
+                            Post-Workout routine for joint health</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="warmup-edit-toggle-btn" type="button" onclick="toggleWarmUpEditMode()"
+                        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                    </button>
+                    <button type="button" onclick="closeKneeGuide()"
+                        class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+                        aria-label="Close warm-up guide">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="knee-guide-body" class="p-6 overflow-y-auto space-y-6 text-sm text-slate-300">
+                <!-- Populated by JS -->
+            </div>
+
+            <div id="knee-guide-footer"
+                class="p-4 border-t border-slate-800 bg-slate-900/50 flex items-center justify-end gap-2">
+                <button type="button" onclick="closeKneeGuide()"
+                    class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-5 py-2.5 rounded-xl transition text-sm">
+                    Got it
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Timer Modal -->
+    <div id="timer-modal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+        role="dialog" aria-modal="true" aria-labelledby="timer-modal-title">
+        <div
+            class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-brand-500/20 text-brand-400 rounded-xl border border-brand-500/30">
+                        <i class="fa-solid fa-stopwatch text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 id="timer-modal-title" class="text-xl font-bold text-white">Workout &amp; Rest Timer</h2>
+                        <p id="timer-label" class="text-xs text-slate-400">Ready</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button id="timer-sound-btn" onclick="toggleTimerSound()"
+                        class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+                        title="Toggle Completion Chime">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                    <button onclick="closeTimerModal()"
+                        class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+                        aria-label="Close timer">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 text-center space-y-5">
+                <div id="timer-display"
+                    class="text-6xl font-black font-mono tracking-wider text-brand-400 py-6 bg-slate-950 rounded-2xl border border-slate-800 shadow-inner transition-colors">
+                    00:30
+                </div>
+
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="setTimerDuration(30, '30s Rest')"
+                        class="px-2 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition">30s
+                        Rest</button>
+                    <button onclick="setTimerDuration(45, '45s Rest')"
+                        class="px-2 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition">45s
+                        Rest</button>
+                    <button onclick="setTimerDuration(60, '60s Rest')"
+                        class="px-2 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition">60s
+                        Rest</button>
+                    <button onclick="setTimerDuration(180, '3m Block')"
+                        class="px-2 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition">3m
+                        Block</button>
+                </div>
+
+                <div class="flex items-center justify-center gap-2">
+                    <button onclick="addTimerSeconds(-15)"
+                        class="px-3 py-1.5 bg-slate-800/70 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700/80 transition">-15s</button>
+                    <button onclick="addTimerSeconds(15)"
+                        class="px-3 py-1.5 bg-slate-800/70 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700/80 transition">+15s</button>
+                    <button onclick="setTimerDuration(480, '8m Warm-Up')"
+                        class="px-3 py-1.5 bg-slate-800/70 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg border border-slate-700/80 transition">8m
+                        Warm-Up</button>
+                </div>
+
+                <div class="flex gap-3 pt-1">
+                    <button id="timer-start-btn" onclick="toggleTimer()"
+                        class="flex-1 bg-brand-600 hover:bg-brand-500 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play" id="timer-icon"></i> <span id="timer-btn-text">Start Timer</span>
+                    </button>
+                    <button onclick="resetTimer()"
+                        class="px-5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-3.5 rounded-xl transition border border-slate-700">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Athlete Modal -->
+    <div id="athlete-modal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+        role="dialog" aria-modal="true" aria-labelledby="athlete-modal-title">
+        <div
+            class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden max-h-[92vh]">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-brand-500/20 text-brand-400 rounded-xl border border-brand-500/30">
+                        <i class="fa-solid fa-user-pen text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 id="athlete-modal-title" class="text-lg font-bold text-white">Add Athlete</h2>
+                        <p class="text-xs text-slate-400">Configure athlete profile &amp; training template</p>
+                    </div>
+                </div>
+                <button onclick="closeAthleteModal()"
+                    class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+                    aria-label="Close athlete modal">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="athlete-form" onsubmit="saveAthleteForm(event)" class="p-6 overflow-y-auto space-y-4 text-sm">
+                <input type="hidden" id="athlete-form-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="athlete-name" class="block text-xs font-semibold text-slate-300 mb-1.5">Athlete Name
+                            *</label>
+                        <input id="athlete-name" type="text" required maxlength="40" placeholder="e.g. Jordan Rivera"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label for="athlete-nickname" class="block text-xs font-semibold text-slate-300 mb-1.5">Tag /
+                            Nickname</label>
+                        <input id="athlete-nickname" type="text" maxlength="40" placeholder="e.g. Left-Hand Snipe"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="athlete-position"
+                            class="block text-xs font-semibold text-slate-300 mb-1.5">Position</label>
+                        <select id="athlete-position"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                            <option value="Attack">Attack</option>
+                            <option value="Midfield">Midfield</option>
+                            <option value="Defense">Defense</option>
+                            <option value="Goalie">Goalie</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="athlete-cap" class="block text-xs font-semibold text-slate-300 mb-1.5">Daily Time
+                            Cap (Min)</label>
+                        <input id="athlete-cap" type="number" min="15" max="120" value="45"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="athlete-plan-title" class="block text-xs font-semibold text-slate-300 mb-1.5">Plan
+                        Title</label>
+                    <input id="athlete-plan-title" type="text" maxlength="60"
+                        placeholder="e.g. Off-Season Attack Dev Plan"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <div>
+                    <label for="athlete-focus" class="block text-xs font-semibold text-slate-300 mb-1.5">Primary
+                        Focus</label>
+                    <input id="athlete-focus" type="text" maxlength="100"
+                        placeholder="e.g. Knee Care, Shooting Power, Off-Hand Dodge"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-2">Accent Color</label>
+                    <div id="athlete-color-picker" class="flex flex-wrap gap-2.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div id="athlete-template-wrapper">
+                    <label for="athlete-template" class="block text-xs font-semibold text-slate-300 mb-1.5">Starting
+                        Workout Template</label>
+                    <select id="athlete-template"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                        <option value="Attack">Mo's Attack Dev Plan (5-Day Original)</option>
+                        <option value="Midfield">Midfield Two-Way Engine (5-Day)</option>
+                        <option value="Defense">Lockdown Defense &amp; Footwork (5-Day)</option>
+                        <option value="Goalie">Goalie Reaction &amp; Clearing (5-Day)</option>
+                        <option value="Blank">Blank 5-Day Template (Warm-Up &amp; Cool-Down only)</option>
+                    </select>
+                </div>
+
+                <!-- Athletic Movement Workouts Add-On -->
+                <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+                    <label class="flex items-start gap-3 cursor-pointer select-none">
+                        <input id="athlete-athletic-enabled" type="checkbox" onchange="toggleAthleticMovementOptions()"
+                            class="mt-0.5 w-4 h-4 rounded border-slate-700 bg-slate-900 text-brand-500 focus:ring-brand-500">
+                        <div>
+                            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                                <i class="fa-solid fa-person-running text-amber-400"></i>
+                                Add Athletic Movement Workouts
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Adds speed, plyometric &amp; agility movement
+                                days to this athlete's schedule.</p>
+                        </div>
+                    </label>
+
+                    <div id="athlete-athletic-options" class="hidden pl-7 space-y-2">
+                        <label for="athlete-athletic-days" class="block text-[11px] font-semibold text-slate-300">Select
+                            Movement Schedule</label>
+                        <select id="athlete-athletic-days"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-brand-500">
+                            <option value="2">2-Day Workout (Day 1 &amp; Day 2 + Rest)</option>
+                            <option value="4">4-Day Workout (Days 1–4 + Rest Days)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+                    <button id="delete-athlete-btn" type="button" onclick="deleteEditingAthlete()"
+                        class="hidden px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Delete Athlete
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeAthleteModal()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Cancel</button>
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs transition shadow-lg shadow-brand-600/25">Save
+                            Athlete</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Drill Modal -->
+    <div id="drill-modal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+        role="dialog" aria-modal="true" aria-labelledby="drill-modal-title">
+        <div
+            class="bg-slate-900 border border-slate-800 rounded-3xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden max-h-[92vh]">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-brand-500/20 text-brand-400 rounded-xl border border-brand-500/30">
+                        <i class="fa-solid fa-dumbbell text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 id="drill-modal-title" class="text-lg font-bold text-white">Add Drill</h2>
+                        <p id="drill-modal-subtitle" class="text-xs text-slate-400">Customize workout block</p>
+                    </div>
+                </div>
+                <button onclick="closeDrillModal()"
+                    class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+                    aria-label="Close drill modal">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="drill-form" onsubmit="saveDrillForm(event)" class="p-6 overflow-y-auto space-y-4 text-sm">
+                <input type="hidden" id="drill-athlete-id">
+                <input type="hidden" id="drill-day-id">
+                <input type="hidden" id="drill-section-idx">
+
+                <!-- Drills Database Picker -->
+                <div id="drill-db-picker" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-database text-brand-400 text-xs"></i>
+                            <span class="text-xs font-bold text-white">Pick from Drills Database</span>
+                            <span id="drill-db-status-badge"
+                                class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                                Local DB
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="drill-db-sync-btn" onclick="syncDrillsDatabase()"
+                                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-semibold transition flex items-center gap-1">
+                                <i class="fa-solid fa-rotate"></i> Sync Sheet
+                            </button>
+                            <a id="drill-db-open-link"
+                                href="https://docs.google.com/spreadsheets/d/16AKTzsMzp6fi07v2DzBrET1M8-H07Z5KfhfHSHlkBRk/edit"
+                                target="_blank" rel="noopener noreferrer"
+                                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 text-[11px] font-semibold transition flex items-center gap-1"
+                                title="Open Google Sheets Drills Database">
+                                <i class="fa-solid fa-table"></i> Sheet
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="drill-db-position"
+                                class="block text-[11px] font-semibold text-slate-400 mb-1">Position</label>
+                            <select id="drill-db-position" onchange="onDrillDbPositionChange()"
+                                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-brand-500">
+                                <!-- Populated by JS -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="drill-db-block"
+                                class="block text-[11px] font-semibold text-slate-400 mb-1">Block / Section</label>
+                            <select id="drill-db-block" onchange="onDrillDbBlockChange()"
+                                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-brand-500">
+                                <!-- Populated by JS -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="drill-db-select" class="block text-[11px] font-semibold text-slate-400 mb-1">
+                            Available Drills <span id="drill-db-count" class="text-slate-500 font-normal"></span>
+                        </label>
+                        <select id="drill-db-select" onchange="applySelectedDbDrill(this.value)"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-brand-500">
+                            <option value="">-- Choose a drill to auto-fill below --</option>
+                        </select>
+                    </div>
+
+                    <p id="drill-db-hint" class="hidden text-[11px] text-amber-300/90 leading-snug"></p>
+                </div>
+
+                <div>
+                    <label for="drill-text" class="block text-xs font-semibold text-slate-300 mb-1.5">Exercise / Drill
+                        Description *</label>
+                    <textarea id="drill-text" rows="2" required maxlength="220"
+                        placeholder="e.g. 8M Step-Down Power Driving: 40 reps (20R/20L) off X feeds"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="drill-reps" class="block text-xs font-semibold text-slate-300 mb-1.5">Reps / Sets
+                            Badge</label>
+                        <input id="drill-reps" type="text" maxlength="40" placeholder="e.g. 40 reps (20R/20L)"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label for="drill-duration" class="block text-xs font-semibold text-slate-300 mb-1.5">Duration
+                            Badge</label>
+                        <input id="drill-duration" type="text" maxlength="20" placeholder="e.g. 6m"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="drill-rest" class="block text-xs font-semibold text-slate-300 mb-1.5">Quick Rest
+                            Timer (sec)</label>
+                        <input id="drill-rest" type="number" min="0" max="1200" placeholder="e.g. 45"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label for="drill-note" class="block text-xs font-semibold text-slate-300 mb-1.5">Coaching
+                            Note</label>
+                        <input id="drill-note" type="text" maxlength="60" placeholder="e.g. Joint preservation rule"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeDrillModal()"
+                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Cancel</button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs transition shadow-lg shadow-brand-600/25">Add
+                        Drill</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add / Edit Section Box Modal -->
+    <div id="section-modal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+        role="dialog" aria-modal="true" aria-labelledby="section-modal-title">
+        <div
+            class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-brand-500/20 text-brand-400 rounded-xl border border-brand-500/30">
+                        <i class="fa-solid fa-layer-group text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 id="section-modal-title" class="text-lg font-bold text-white">Edit Section Box</h2>
+                        <p id="section-modal-subtitle" class="text-xs text-slate-400">Rename or manage this drill
+                            section</p>
+                    </div>
+                </div>
+                <button onclick="closeSectionModal()"
+                    class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+                    aria-label="Close section modal">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="section-form" onsubmit="saveSectionForm(event)" class="p-6 space-y-4 text-sm">
+                <input type="hidden" id="section-athlete-id">
+                <input type="hidden" id="section-day-id">
+                <input type="hidden" id="section-idx">
+
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="section-title-select" class="block text-xs font-semibold text-slate-300">Section
+                            (from Drills Database) *</label>
+                        <button type="button" id="section-db-sync-btn" onclick="syncSectionDbOptions()"
+                            class="text-[11px] font-semibold text-brand-400 hover:text-brand-300 transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> Sync Sheet
+                        </button>
+                    </div>
+                    <select id="section-title-select" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                        <option value="">-- Select a section from database --</option>
+                    </select>
+                    <p id="section-db-hint" class="hidden text-[11px] text-amber-300/90 mt-1.5 leading-snug"></p>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Section duration and drill count are calculated
+                        automatically from the drills inside.</p>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+                    <button id="delete-section-btn" type="button" onclick="deleteEditingSection()"
+                        class="hidden px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+                        <i class="fa-solid fa-trash mr-1"></i> Delete Section
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeSectionModal()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Cancel</button>
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs transition shadow-lg shadow-brand-600/25">Save
+                            Section</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Check-In Box Modal -->
+    <div id="checkin-modal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+        role="dialog" aria-modal="true" aria-labelledby="checkin-modal-title">
+        <div
+            class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden max-h-[92vh]">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-amber-500/20 text-amber-400 rounded-xl border border-amber-500/30">
+                        <i class="fa-solid fa-notes-medical text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 id="checkin-modal-title" class="text-lg font-bold text-white">Edit Check-In Box</h2>
+                        <p id="checkin-modal-subtitle" class="text-xs text-slate-400">Customize check-in labels, scales
+                            &amp; note prompt</p>
+                    </div>
+                </div>
+                <button onclick="closeCheckinModal()"
+                    class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+                    aria-label="Close check-in modal">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="checkin-form" onsubmit="saveCheckinForm(event)" class="p-6 overflow-y-auto space-y-4 text-sm">
+                <input type="hidden" id="checkin-athlete-id">
+
+                <div>
+                    <label for="checkin-title" class="block text-xs font-semibold text-slate-300 mb-1.5">Check-In Box
+                        Title</label>
+                    <input id="checkin-title" type="text" maxlength="60"
+                        placeholder="Leave blank for default (Athlete's Day Check-In)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="checkin-m1-label" class="block text-xs font-semibold text-slate-300 mb-1.5">Metric 1
+                            Label *</label>
+                        <input id="checkin-m1-label" type="text" required maxlength="32"
+                            placeholder="e.g. Knee Feel (1-5)"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label for="checkin-m1-options" class="block text-xs font-semibold text-slate-300 mb-1.5">Metric
+                            1 Options (comma-separated) *</label>
+                        <input id="checkin-m1-options" type="text" required maxlength="80" placeholder="1, 2, 3, 4, 5"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="checkin-m2-label" class="block text-xs font-semibold text-slate-300 mb-1.5">Metric 2
+                            Label *</label>
+                        <input id="checkin-m2-label" type="text" required maxlength="32" placeholder="e.g. Effort (RPE)"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label for="checkin-m2-options" class="block text-xs font-semibold text-slate-300 mb-1.5">Metric
+                            2 Options (comma-separated) *</label>
+                        <input id="checkin-m2-options" type="text" required maxlength="80" placeholder="2, 4, 6, 8, 10"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="checkin-note-placeholder" class="block text-xs font-semibold text-slate-300 mb-1.5">Note
+                        Box Prompt</label>
+                    <input id="checkin-note-placeholder" type="text" maxlength="100"
+                        placeholder="Leave blank for default coaching note prompt"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white focus:outline-none focus:border-brand-500">
+                </div>
+
+                <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer select-none pt-1">
+                    <input id="checkin-apply-all" type="checkbox"
+                        class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-brand-500 focus:ring-brand-500">
+                    <span>Apply these check-in settings to all athletes</span>
+                </label>
+
+                <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+                    <button type="button" onclick="resetCheckinConfigToDefault()"
+                        class="px-3.5 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold transition">
+                        Reset Default
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeCheckinModal()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Cancel</button>
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs transition shadow-lg shadow-brand-600/25">Save
+                            Check-In</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Archive, Week History & Data Management Modal -->
+    <div id="data-modal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+        role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+        <div
+            class="bg-slate-900 border border-slate-800 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-brand-500/20 text-brand-400 rounded-xl border border-brand-500/30">
+                        <i class="fa-solid fa-box-archive text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 id="data-modal-title" class="text-lg font-bold text-white">Week Archive, Print &amp; Backup
+                        </h2>
+                        <p class="text-xs text-slate-400">Save completed weeks, print workout cards, or export/import
+                            roster JSON</p>
+                    </div>
+                </div>
+                <button onclick="closeDataModal()"
+                    class="text-slate-400 hover:text-white p-2 rounded-lg hover:bg-slate-800 transition"
+                    aria-label="Close data modal">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 text-sm">
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="archiveCurrentWeek()"
+                        class="p-4 rounded-2xl bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/30 text-left transition">
+                        <i class="fa-solid fa-calendar-check text-brand-400 text-lg mb-2 block"></i>
+                        <div class="font-bold text-white text-xs">Archive &amp; Start New Week</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Logs current % for all athletes and resets
+                            checkboxes.</div>
+                    </button>
+                    <button id="data-sync-drills-btn" onclick="syncDrillsFromDataModal()"
+                        class="p-4 rounded-2xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-left transition">
+                        <i class="fa-solid fa-rotate text-amber-400 text-lg mb-2 block"></i>
+                        <div class="font-bold text-white text-xs">Sync Drills</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Pull latest drills &amp; sections from Google
+                            Sheets.</div>
+                    </button>
+                    <button onclick="printWorkoutCard()"
+                        class="p-4 rounded-2xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-left transition">
+                        <i class="fa-solid fa-print text-sky-400 text-lg mb-2 block"></i>
+                        <div class="font-bold text-white text-xs">Print Session Card</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Print-friendly sheet for field or wall use.</div>
+                    </button>
+                    <button onclick="exportDataJson()"
+                        class="p-4 rounded-2xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-left transition">
+                        <i class="fa-solid fa-download text-emerald-400 text-lg mb-2 block"></i>
+                        <div class="font-bold text-white text-xs">Export Backup JSON</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Download all athletes, plans, logs &amp; history.
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Import + Factory Reset -->
+                <div
+                    class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                    <div>
+                        <div class="font-semibold text-white text-xs">Restore from JSON Backup</div>
+                        <div class="text-[11px] text-slate-400">Import a previously exported Lax Performance Hub file.
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label
+                            class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+                            <i class="fa-solid fa-upload mr-1"></i> Import JSON
+                            <input type="file" accept="application/json" onchange="importDataJson(event)"
+                                class="hidden">
+                        </label>
+                        <button onclick="factoryResetAll()"
+                            class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold border border-rose-500/30 transition">
+                            Reset Defaults
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Week History -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Archived Week History
+                    </h3>
+                    <div id="week-history-list" class="space-y-2.5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast"
+        class="fixed bottom-6 right-6 bg-slate-900 border border-brand-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-24 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-brand-400 text-lg"></i>
+        <span id="toast-message" class="text-sm font-medium">Progress updated!</span>
+    </div>
+
+    <script src="js/audio.js" defer></script>
+    <script src="js/data.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/drillsDb.js" defer></script>
+    <script src="js/app.js" defer></script>
+</body>
+
+</html>
