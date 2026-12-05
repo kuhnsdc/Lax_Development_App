@@ -1,23 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
     <meta charset="UTF-8">
-<<<<<<< HEAD
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#16a34a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Lax Performance Hub v2</title>
-    <link rel="manifest" href="manifest.json">
-=======
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lax Performance Hub</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <!-- Tailwind CSS -->
->>>>>>> c159ea73d9b343f3ca692683cf79d9911fd6e2da
+    <link rel="manifest" href="manifest.json">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -45,29 +41,32 @@
     </script>
     <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-200">
+
+<body
+    class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-200">
     <!-- Top App Bar -->
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 no-print">
         <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-8 h-8 rounded-xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center text-brand-400 shrink-0">
+                <div
+                    class="w-8 h-8 rounded-xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center text-brand-400 shrink-0">
                     <i class="fa-solid fa-bolt text-sm"></i>
                 </div>
                 <div class="min-w-0">
                     <div class="text-sm font-bold tracking-tight text-white flex items-center gap-2 truncate">
                         Lax Performance Hub
-                        <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30">v2</span>
+                        <span
+                            class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-300 border border-brand-500/30">v2</span>
                     </div>
-<<<<<<< HEAD
-=======
                     <p class="text-xs text-slate-400">Development Training Tracker</p>
->>>>>>> c159ea73d9b343f3ca692683cf79d9911fd6e2da
+
                 </div>
             </div>
 
             <!-- Desktop Nav + Utility Pills -->
             <div class="flex items-center gap-2">
-                <nav id="desktop-nav" class="hidden md:flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 gap-1"></nav>
+                <nav id="desktop-nav"
+                    class="hidden md:flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 gap-1"></nav>
 
                 <button id="header-sync-btn" type="button"
                     class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition"
@@ -102,11 +101,15 @@
     </nav>
 
     <!-- Modal Root -->
-    <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm no-print"></div>
+    <div id="modal-root"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm no-print">
+    </div>
 
     <!-- Toast Container -->
-    <div id="toast-root" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+    <div id="toast-root"
+        class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
 
     <script type="module" src="js/main.js"></script>
 </body>
+
 </html>
