@@ -32,6 +32,7 @@ let scheduleTarget = 'default'; // 'default' | 'pos:Attack' | 'ath:ath_mo'
 let scheduleDayId = 'monday';
 let scheduleCategoryFilter = 'All';
 let activeSectionPickerId = null;
+const collapsedPlanSections = new Set();
 
 export function renderCoachView(container, { openModal, closeModal, showToast }) {
     const state = getState();
@@ -361,9 +362,10 @@ function renderScheduleBuilderTab(body, state, showToast) {
                 ${sections
                     .map((sec, idx) => {
                         const locked = isLockedSection(sec);
+                        const isCollapsed = collapsedPlanSections.has(sec.id);
                         const secDrills = (sec.drillIds || []).map((id) => byId.get(id)).filter(Boolean);
                         const secDrillSet = new Set(sec.drillIds || []);
-                        const isPickerOpen = !locked && activeSectionPickerId === sec.id;
+                        const isPickerOpen = !locked && !isCollapsed && activeSectionPickerId === sec.id;
                         const canMoveUp = !locked && idx > 0 && !isLockedSection(sections[idx - 1]);
                         const canMoveDown = !locked && idx < sections.length - 1 && !isLockedSection(sections[idx + 1]);
                         const pickerDrills = isPickerOpen
@@ -377,6 +379,11 @@ function renderScheduleBuilderTab(body, state, showToast) {
                             <div class="bg-slate-950/60 border ${locked ? 'border-slate-800/80' : 'border-slate-800'} rounded-2xl p-3.5 space-y-2.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-2 flex-wrap min-w-0">
+                                        <button type="button" data-sec-collapse="${escapeHtml(sec.id)}"
+                                            class="sec-collapse-btn w-6 h-6 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white flex items-center justify-center shrink-0 transition"
+                                            title="${isCollapsed ? 'Expand section' : 'Collapse section'}">
+                                            <i class="fa-solid ${isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down'} text-[10px]"></i>
+                                        </button>
                                         <span class="text-xs font-bold text-white">${escapeHtml(sec.title)}</span>
                                         ${sec.theme ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">Theme: ${escapeHtml(sec.theme)}</span>` : ''}
                                         <span class="text-[11px] text-slate-500">${secDrills.length} drills</span>
@@ -399,9 +406,11 @@ function renderScheduleBuilderTab(body, state, showToast) {
                                 </div>
 
                                 ${
-                                    secDrills.length === 0
-                                        ? `<div class="text-[11px] text-slate-500 italic py-1">${locked ? 'No Warm-Up / Cool-Down drills synced yet.' : 'No drills in this section yet. Click "Add Drills" to populate it.'}</div>`
-                                        : `<div class="space-y-1.5">
+                                    isCollapsed
+                                        ? ''
+                                        : secDrills.length === 0
+                                          ? `<div class="text-[11px] text-slate-500 italic py-1">${locked ? 'No Warm-Up / Cool-Down drills synced yet.' : 'No drills in this section yet. Click "Add Drills" to populate it.'}</div>`
+                                          : `<div class="space-y-1.5">
                                             ${secDrills
                                                 .map(
                                                     (d) => `
@@ -525,12 +534,23 @@ function renderScheduleBuilderTab(body, state, showToast) {
         saveSectionsForTarget(scheduleTarget, scheduleDayId, nextSections, showToast);
     });
 
+    body.querySelectorAll('.sec-collapse-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const secId = btn.dataset.secCollapse;
+            if (!secId) return;
+            if (collapsedPlanSections.has(secId)) collapsedPlanSections.delete(secId);
+            else collapsedPlanSections.add(secId);
+            renderScheduleBuilderTab(body, getState(), showToast);
+        });
+    });
+
     body.querySelectorAll('.sec-picker-toggle').forEach((btn) => {
         btn.addEventListener('click', () => {
             const secId = btn.dataset.secPicker;
             if (activeSectionPickerId === secId) {
                 activeSectionPickerId = null;
             } else {
+                collapsedPlanSections.delete(secId);
                 activeSectionPickerId = secId;
                 const sec = getSectionsForTarget(getState(), scheduleTarget, scheduleDayId).find((s) => s.id === secId);
                 scheduleCategoryFilter = sec?.category || 'All';

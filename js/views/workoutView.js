@@ -19,6 +19,8 @@ import {
 } from '../state.js';
 import { setTimerDuration } from '../timer.js';
 
+const collapsedWorkoutBlocks = new Set();
+
 function getAvailableDaysForAthlete(athlete) {
     const moveCount = Number(athlete?.athleticDays) || 0;
     const clampedMoveCount = moveCount > 0 ? Math.min(moveCount, MOVE_DAYS.length) : 0;
@@ -214,7 +216,7 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
                            </div>`
             : state.session.playerMode === 'focus'
                 ? renderFocusPlayerHtml(dayDrills, dayProgress, state.session.focusIndex)
-                : renderChecklistHtml(dayDrills, dayProgress)
+                : renderChecklistHtml(dayDrills, dayProgress, activeDayId)
         }
             </section>
 
@@ -345,6 +347,16 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
         });
     });
 
+    container.querySelectorAll('.block-collapse-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const key = btn.dataset.blockKey;
+            if (!key) return;
+            if (collapsedWorkoutBlocks.has(key)) collapsedWorkoutBlocks.delete(key);
+            else collapsedWorkoutBlocks.add(key);
+            renderWorkoutView(container, { openTimerModal, showToast });
+        });
+    });
+
     container.querySelectorAll('.block-toggle-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             const blockTitle = btn.dataset.blockTitle;
@@ -420,7 +432,7 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
     });
 }
 
-function renderChecklistHtml(dayDrills, dayProgress) {
+function renderChecklistHtml(dayDrills, dayProgress, activeDayId = '') {
     const groups = groupDrillsByBlock(dayDrills);
     return `
         <div class="space-y-3">
@@ -429,20 +441,29 @@ function renderChecklistHtml(dayDrills, dayProgress) {
                 const theme = items.find((i) => i.theme)?.theme || '';
                 const doneCount = items.filter((i) => Boolean(dayProgress[i.id])).length;
                 const allDone = items.length > 0 && doneCount === items.length;
+                const blockKey = `${activeDayId}::${blockTitle}`;
+                const isCollapsed = collapsedWorkoutBlocks.has(blockKey);
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
-                            <button type="button" data-block-title="${escapeHtml(blockTitle)}"
-                                class="block-toggle-btn flex items-center gap-2.5 text-left flex-1 min-w-0 group"
-                                title="${allDone ? 'Deselect all drills in block' : 'Select all drills in block'}">
-                                <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${allDone ? 'bg-brand-500 border-brand-400 text-slate-950' : doneCount > 0 ? 'bg-brand-500/20 border-brand-400 text-brand-300' : 'border-slate-600 text-transparent group-hover:border-slate-400'}">
-                                    <i class="fa-solid ${allDone ? 'fa-check' : 'fa-minus'} text-[10px]"></i>
-                                </span>
-                                <div class="flex items-center gap-2 flex-wrap min-w-0">
-                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 group-hover:text-white transition">${escapeHtml(blockTitle)}</h3>
-                                    ${theme ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">${escapeHtml(theme)}</span>` : ''}
-                                </div>
-                            </button>
+                            <div class="flex items-center gap-2 flex-1 min-w-0">
+                                <button type="button" data-block-key="${escapeHtml(blockKey)}"
+                                    class="block-collapse-btn w-6 h-6 rounded-lg bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white flex items-center justify-center shrink-0 transition"
+                                    title="${isCollapsed ? 'Expand section' : 'Collapse section'}">
+                                    <i class="fa-solid ${isCollapsed ? 'fa-chevron-right' : 'fa-chevron-down'} text-[10px]"></i>
+                                </button>
+                                <button type="button" data-block-title="${escapeHtml(blockTitle)}"
+                                    class="block-toggle-btn flex items-center gap-2.5 text-left flex-1 min-w-0 group"
+                                    title="${allDone ? 'Deselect all drills in block' : 'Select all drills in block'}">
+                                    <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${allDone ? 'bg-brand-500 border-brand-400 text-slate-950' : doneCount > 0 ? 'bg-brand-500/20 border-brand-400 text-brand-300' : 'border-slate-600 text-transparent group-hover:border-slate-400'}">
+                                        <i class="fa-solid ${allDone ? 'fa-check' : 'fa-minus'} text-[10px]"></i>
+                                    </span>
+                                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 group-hover:text-white transition">${escapeHtml(blockTitle)}</h3>
+                                        ${theme ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">${escapeHtml(theme)}</span>` : ''}
+                                    </div>
+                                </button>
+                            </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <button type="button" data-block-title="${escapeHtml(blockTitle)}"
                                     class="block-toggle-btn text-[11px] font-semibold px-2 py-0.5 rounded-lg border transition ${allDone ? 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
@@ -453,9 +474,13 @@ function renderChecklistHtml(dayDrills, dayProgress) {
                                 </span>
                             </div>
                         </div>
-                        <div class="space-y-2">
-                            ${items.map((drill) => renderDrillRowHtml(drill, Boolean(dayProgress[drill.id]))).join('')}
-                        </div>
+                        ${
+                            isCollapsed
+                                ? ''
+                                : `<div class="space-y-2">
+                                    ${items.map((drill) => renderDrillRowHtml(drill, Boolean(dayProgress[drill.id]))).join('')}
+                                   </div>`
+                        }
                     </div>
                 `;
             })
