@@ -399,7 +399,7 @@ function openAthleteEditor(athlete, openModal, closeModal, showToast) {
                     <select id="ath-move" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
                         <option value="0" ${(athlete?.athleticDays || 0) === 0 ? 'selected' : ''}>0 Move Days</option>
                         <option value="2" ${athlete?.athleticDays === 2 ? 'selected' : ''}>2 Move Days</option>
-                        <option value="4" ${athlete?.athleticDays === 4 ? 'selected' : ''}>4 Move Days</option>
+                        <option value="3" ${athlete?.athleticDays === 3 ? 'selected' : ''}>3 Move Days</option>
                     </select>
                 </div>
                 <div class="flex gap-2 pt-2">
@@ -427,9 +427,10 @@ function openAthleteEditor(athlete, openModal, closeModal, showToast) {
         const color = document.getElementById('ath-color').value;
         const pin = document.getElementById('ath-pin').value.trim();
         const athleticDays = Number(document.getElementById('ath-move').value) || 0;
+        const preferredAthleticDays = athleticDays === 3 ? 3 : athleticDays === 2 ? 2 : athlete?.preferredAthleticDays || 2;
 
         const record = isEdit
-            ? { ...athlete, name, position, color, pin, athleticDays }
+            ? { ...athlete, name, position, color, pin, athleticDays, preferredAthleticDays }
             : {
                   id: `ath_${Date.now()}`,
                   name,
@@ -437,6 +438,7 @@ function openAthleteEditor(athlete, openModal, closeModal, showToast) {
                   color,
                   pin,
                   athleticDays,
+                  preferredAthleticDays,
                   xp: 0,
                   streak: 0,
                   bestStreak: 0,
