@@ -3,8 +3,8 @@
 import { playChime, playStart, playTick } from './audio.js';
 import { getState, setState } from './state.js';
 
-let totalSeconds = 45;
-let remainingSeconds = 45;
+let totalSeconds = 60;
+let remainingSeconds = 60;
 let timerLabel = 'Rest Timer';
 let intervalId = null;
 let isRunning = false;
@@ -49,7 +49,7 @@ function notifyUI() {
 
 export function setTimerDuration(seconds, label = 'Custom Timer', autoStart = false) {
     pauseTimer();
-    const safeSec = Math.max(5, Math.round(Number(seconds) || 45));
+    const safeSec = Math.max(5, Math.round(Number(seconds) || 60));
     totalSeconds = safeSec;
     remainingSeconds = safeSec;
     timerLabel = label;
