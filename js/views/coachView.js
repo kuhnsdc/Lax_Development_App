@@ -19,7 +19,12 @@ import {
     sectionsFromDrillIds,
     setState,
 } from '../state.js';
-import { createDefaultWarmupCooldownSections } from '../templates.js';
+import {
+    createDefaultWarmupCooldownSections,
+    isCooldownSection,
+    isLockedSection,
+    isWarmupSection,
+} from '../templates.js';
 import { syncAll, syncDrillsFromSheet } from '../sync.js';
 
 let coachSubTab = 'readiness'; // 'readiness' | 'schedule' | 'roster' | 'archive'
@@ -281,6 +286,7 @@ function saveSectionsForTarget(target, dayId, nextSections, showToast) {
 function getSectionPresets(drills) {
     const seen = new Map();
     drills.forEach((d) => {
+        if (d.category === 'Warmup & Cooldown') return;
         const title = d.block || d.category || '';
         const theme = d.theme || '';
         const category = d.category || '';
@@ -354,9 +360,12 @@ function renderScheduleBuilderTab(body, state, showToast) {
             <div class="space-y-3">
                 ${sections
                     .map((sec, idx) => {
+                        const locked = isLockedSection(sec);
                         const secDrills = (sec.drillIds || []).map((id) => byId.get(id)).filter(Boolean);
                         const secDrillSet = new Set(sec.drillIds || []);
-                        const isPickerOpen = activeSectionPickerId === sec.id;
+                        const isPickerOpen = !locked && activeSectionPickerId === sec.id;
+                        const canMoveUp = !locked && idx > 0 && !isLockedSection(sections[idx - 1]);
+                        const canMoveDown = !locked && idx < sections.length - 1 && !isLockedSection(sections[idx + 1]);
                         const pickerDrills = isPickerOpen
                             ? state.drills.filter((d) => {
                                   if (scheduleCategoryFilter === 'All') return true;
@@ -365,7 +374,7 @@ function renderScheduleBuilderTab(body, state, showToast) {
                             : [];
 
                         return `
-                            <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                            <div class="bg-slate-950/60 border ${locked ? 'border-slate-800/80' : 'border-slate-800'} rounded-2xl p-3.5 space-y-2.5">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-2 flex-wrap min-w-0">
                                         <span class="text-xs font-bold text-white">${escapeHtml(sec.title)}</span>
@@ -373,19 +382,25 @@ function renderScheduleBuilderTab(body, state, showToast) {
                                         <span class="text-[11px] text-slate-500">${secDrills.length} drills</span>
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" data-sec-picker="${escapeHtml(sec.id)}"
-                                            class="sec-picker-toggle px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isPickerOpen ? 'bg-brand-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-brand-300'}">
-                                            <i class="fa-solid ${isPickerOpen ? 'fa-check' : 'fa-plus'} mr-1"></i>${isPickerOpen ? 'Done' : 'Add Drills'}
-                                        </button>
-                                        ${idx > 0 ? `<button type="button" data-sec-move="${escapeHtml(sec.id)}" data-dir="-1" class="sec-move-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]" title="Move Up"><i class="fa-solid fa-arrow-up"></i></button>` : ''}
-                                        ${idx < sections.length - 1 ? `<button type="button" data-sec-move="${escapeHtml(sec.id)}" data-dir="1" class="sec-move-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]" title="Move Down"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
-                                        <button type="button" data-sec-remove="${escapeHtml(sec.id)}" class="sec-remove-btn px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px]" title="Remove Section"><i class="fa-solid fa-trash"></i></button>
+                                        ${
+                                            locked
+                                                ? `<span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 text-[11px] font-semibold"><i class="fa-solid fa-lock mr-1"></i>Locked</span>`
+                                                : `
+                                                    <button type="button" data-sec-picker="${escapeHtml(sec.id)}"
+                                                        class="sec-picker-toggle px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isPickerOpen ? 'bg-brand-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-brand-300'}">
+                                                        <i class="fa-solid ${isPickerOpen ? 'fa-check' : 'fa-plus'} mr-1"></i>${isPickerOpen ? 'Done' : 'Add Drills'}
+                                                    </button>
+                                                    ${canMoveUp ? `<button type="button" data-sec-move="${escapeHtml(sec.id)}" data-dir="-1" class="sec-move-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]" title="Move Up"><i class="fa-solid fa-arrow-up"></i></button>` : ''}
+                                                    ${canMoveDown ? `<button type="button" data-sec-move="${escapeHtml(sec.id)}" data-dir="1" class="sec-move-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]" title="Move Down"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
+                                                    <button type="button" data-sec-remove="${escapeHtml(sec.id)}" class="sec-remove-btn px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px]" title="Remove Section"><i class="fa-solid fa-trash"></i></button>
+                                                  `
+                                        }
                                     </div>
                                 </div>
 
                                 ${
                                     secDrills.length === 0
-                                        ? `<div class="text-[11px] text-slate-500 italic py-1">No drills in this section yet. Click "Add Drills" to populate it.</div>`
+                                        ? `<div class="text-[11px] text-slate-500 italic py-1">${locked ? 'No Warm-Up / Cool-Down drills synced yet.' : 'No drills in this section yet. Click "Add Drills" to populate it.'}</div>`
                                         : `<div class="space-y-1.5">
                                             ${secDrills
                                                 .map(
@@ -395,10 +410,14 @@ function renderScheduleBuilderTab(body, state, showToast) {
                                                             <div class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(d.text)}</div>
                                                             <div class="text-[11px] text-slate-400 truncate">${escapeHtml(d.category)}${d.sets ? ` • ${d.sets}x${d.reps}` : ''}</div>
                                                         </div>
-                                                        <button type="button" data-sec-id="${escapeHtml(sec.id)}" data-drill-id="${escapeHtml(d.id)}"
-                                                            class="sec-drill-remove px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-[11px]" title="Remove drill">
-                                                            <i class="fa-solid fa-xmark"></i>
-                                                        </button>
+                                                        ${
+                                                            locked
+                                                                ? ''
+                                                                : `<button type="button" data-sec-id="${escapeHtml(sec.id)}" data-drill-id="${escapeHtml(d.id)}"
+                                                                    class="sec-drill-remove px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-[11px]" title="Remove drill">
+                                                                    <i class="fa-solid fa-xmark"></i>
+                                                                   </button>`
+                                                        }
                                                     </div>
                                                 `
                                                 )
