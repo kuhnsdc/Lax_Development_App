@@ -580,13 +580,19 @@ export function renderWarmupView(container, { openTimerModal, showToast }) {
     const warmupDone = athlete ? Boolean(state.warmupLogs?.[athlete.id]?.[dateKey]) : false;
 
     const warmupDrills = state.drills.filter((d) =>
-        String(d.category || '').toLowerCase().includes('warmup')
+        /warmup|cooldown/i.test(String(d.category || ''))
     );
     const preItems = warmupDrills.filter(
-        (d) => !String(d.theme || d.block || '').toLowerCase().includes('post')
+        (d) =>
+            String(d.category || '').toLowerCase() === 'warmup' ||
+            (!String(d.category || '').toLowerCase().includes('cooldown') &&
+                !String(d.theme || d.block || '').toLowerCase().includes('post'))
     );
-    const postItems = warmupDrills.filter((d) =>
-        String(d.theme || d.block || '').toLowerCase().includes('post')
+    const postItems = warmupDrills.filter(
+        (d) =>
+            String(d.category || '').toLowerCase() === 'cooldown' ||
+            String(d.theme || d.block || '').toLowerCase().includes('post') ||
+            String(d.theme || d.block || '').toLowerCase().includes('cool')
     );
 
     const renderList = (items) =>
@@ -622,9 +628,10 @@ export function renderWarmupView(container, { openTimerModal, showToast }) {
                     <p class="text-xs text-slate-400">Synced from Lax_DrillsV2 "Warmup &amp; Cooldown" tab</p>
                 </div>
                 ${athlete
-            ? `<button id="complete-warmup-btn" type="button" ${warmupDone ? 'disabled' : ''}
-                                class="px-4 py-2 rounded-xl text-xs font-bold transition ${warmupDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-brand-600 hover:bg-brand-500 text-white shadow'}">
-                                ${warmupDone ? 'Completed Today (+10 XP)' : 'Mark Warm-Up Complete (+10 XP)'}
+            ? `<button id="complete-warmup-btn" type="button"
+                                class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${warmupDone ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40' : 'bg-brand-600 hover:bg-brand-500 text-white shadow'}">
+                                <i class="fa-solid ${warmupDone ? 'fa-check-circle' : 'fa-circle-check'}"></i>
+                                ${warmupDone ? 'Completed Today (+10 XP) • Tap to Deselect' : 'Mark Warm-Up Complete (+10 XP)'}
                            </button>`
             : ''
         }
@@ -664,6 +671,7 @@ export function renderWarmupView(container, { openTimerModal, showToast }) {
     document.getElementById('complete-warmup-btn')?.addEventListener('click', () => {
         if (!athlete) return;
         const res = completeDailyWarmup(athlete.id, dateKey);
-        if (res.xpAwarded > 0) showToast(`Warm-up complete! +${res.xpAwarded} XP`);
+        if (res.completed) showToast(`Warm-up complete! +${res.xpAwarded} XP`);
+        else showToast('Warm-up deselected');
     });
 }

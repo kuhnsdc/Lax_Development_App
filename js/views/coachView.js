@@ -286,7 +286,7 @@ function saveSectionsForTarget(target, dayId, nextSections, showToast) {
 function getSectionPresets(drills) {
     const seen = new Map();
     drills.forEach((d) => {
-        if (d.category === 'Warmup & Cooldown') return;
+        if (/^(warmup|cooldown|warmup & cooldown)$/i.test(String(d.category || '').trim())) return;
         const title = d.block || d.category || '';
         const theme = d.theme || '';
         const category = d.category || '';

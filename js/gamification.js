@@ -411,23 +411,27 @@ export function submitDailyCheckin(athleteId, checkinData, dateKey = getDateKey(
 
 export function completeDailyWarmup(athleteId, dateKey = getDateKey()) {
     const prevState = getState();
-    if (prevState.warmupLogs?.[athleteId]?.[dateKey]) {
-        return { xpAwarded: 0 };
-    }
+    const wasDone = Boolean(prevState.warmupLogs?.[athleteId]?.[dateKey]);
+    const xpDelta = wasDone ? -XP_RULES.WARMUP_COMPLETE : XP_RULES.WARMUP_COMPLETE;
 
-    setState((curr) => ({
-        ...curr,
-        warmupLogs: {
-            ...curr.warmupLogs,
-            [athleteId]: {
-                ...(curr.warmupLogs[athleteId] || {}),
-                [dateKey]: true,
+    setState((curr) => {
+        const athleteLogs = { ...(curr.warmupLogs?.[athleteId] || {}) };
+        if (wasDone) {
+            delete athleteLogs[dateKey];
+        } else {
+            athleteLogs[dateKey] = true;
+        }
+        return {
+            ...curr,
+            warmupLogs: {
+                ...curr.warmupLogs,
+                [athleteId]: athleteLogs,
             },
-        },
-        athletes: curr.athletes.map((a) =>
-            a.id === athleteId ? { ...a, xp: (a.xp || 0) + XP_RULES.WARMUP_COMPLETE } : a
-        ),
-    }));
+            athletes: curr.athletes.map((a) =>
+                a.id === athleteId ? { ...a, xp: Math.max(0, (a.xp || 0) + xpDelta) } : a
+            ),
+        };
+    });
 
-    return { xpAwarded: XP_RULES.WARMUP_COMPLETE };
+    return { completed: !wasDone, xpAwarded: wasDone ? 0 : XP_RULES.WARMUP_COMPLETE, xpDelta };
 }

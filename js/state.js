@@ -97,7 +97,13 @@ function loadState() {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return fallback;
 
-        const drills = Array.isArray(parsed.drills) && parsed.drills.length > 0 ? parsed.drills : fallback.drills;
+        const parsedSource = parsed.drillsMeta?.source || 'builtin';
+        const drills =
+            Array.isArray(parsed.drills) &&
+            parsed.drills.length > 0 &&
+            !(parsedSource === 'builtin' && parsed.drills.length < fallback.drills.length)
+                ? parsed.drills
+                : fallback.drills;
         const planAssignments = {
             ...fallback.planAssignments,
             ...(parsed.planAssignments || {}),

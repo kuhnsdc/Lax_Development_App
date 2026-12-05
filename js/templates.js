@@ -71,43 +71,72 @@ export const DEFAULT_ATHLETES = [
 ];
 
 export const FALLBACK_DRILLS = [
-    // Warmup & Cooldown
-    { id: 'Pre_01', category: 'Warmup & Cooldown', theme: 'Pre-Workout', badge: 'Low Impact', block: 'Pre-Workout Warm-Up', text: 'Couch stretch', sets: '2', reps: '1', duration: '30 sec', restSec: '', note: 'Each leg' },
-    { id: 'Pre_02', category: 'Warmup & Cooldown', theme: 'Pre-Workout', badge: 'Low Impact', block: 'Pre-Workout Warm-Up', text: '15 Leg Swings', sets: '2', reps: '15', duration: '', restSec: '', note: 'Forward/Back & Lateral' },
-    { id: 'Pre_03', category: 'Warmup & Cooldown', theme: 'Pre-Workout', badge: 'Low Impact', block: 'Pre-Workout Warm-Up', text: 'Banded Scissors', sets: '1', reps: '30', duration: '', restSec: '', note: '' },
-    { id: 'Post_01', category: 'Warmup & Cooldown', theme: 'Post-Workout', badge: 'Recovery', block: 'Post-Workout Cool-Down', text: 'Standing Quad Stretch', sets: '2', reps: '1', duration: '45 sec', restSec: '', note: 'Hold steady' },
-    { id: 'Post_02', category: 'Warmup & Cooldown', theme: 'Post-Workout', badge: 'Recovery', block: 'Post-Workout Cool-Down', text: 'Figure-4 Glute Stretch', sets: '2', reps: '1', duration: '45 sec', restSec: '', note: 'Each side' },
+    // Warmup
+    { id: 'Pre_01', category: 'Warmup', theme: 'Pre-Workout', badge: 'Low Impact', block: 'Pre-Workout Warm-Up', text: 'Couch stretch', sets: '2', reps: '1', duration: '30 sec', restSec: '', note: '' },
+    { id: 'Pre_02', category: 'Warmup', theme: 'Pre-Workout', badge: 'Low Impact', block: 'Pre-Workout Warm-Up', text: '15 Leg Swings', sets: '2', reps: '15', duration: '', restSec: '', note: '' },
+    { id: 'Pre_03', category: 'Warmup', theme: 'Pre-Workout', badge: 'Low Impact', block: 'Pre-Workout Warm-Up', text: 'Banded Scissors', sets: '1', reps: '30', duration: '', restSec: '', note: '' },
+    // Cooldown
+    { id: 'Post_01', category: 'Cooldown', theme: 'Cooldown', badge: 'Low Impact', block: 'Post-Workout Cool-Down', text: 'Standing Quad Stretch', sets: '2', reps: '', duration: '60s hold', restSec: '', note: '' },
+    { id: 'Post_02', category: 'Cooldown', theme: 'Cooldown', badge: 'Low Impact', block: 'Post-Workout Cool-Down', text: 'Figure-4 Glute Stretch', sets: '2', reps: '', duration: '60s hold', restSec: '', note: '' },
+    { id: 'Post_03', category: 'Cooldown', theme: 'Cooldown', badge: 'Low Impact', block: 'Post-Workout Cool-Down', text: 'Calf & Hamstring Static Lengthening', sets: '2', reps: '', duration: '60s hold', restSec: '', note: '' },
     // Plyometrics
-    { id: 'Ply_01', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Skaters', sets: '3', reps: '20', duration: '', restSec: '45', note: '' },
-    { id: 'Ply_02', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'In & Hops', sets: '3', reps: '20', duration: '', restSec: '45', note: '' },
-    { id: 'Ply_03', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Basic to Split Hops', sets: '3', reps: '20', duration: '', restSec: '45', note: '' },
-    { id: 'Ply_04', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Alt. Single Leg Hops', sets: '4', reps: '15', duration: '', restSec: '45', note: '' },
+    { id: 'Ply_01', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Skaters', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_02', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'In & Hops', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_03', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Basic to Split Hops', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_04', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Alt. Single Leg Hops', sets: '4', reps: '15', duration: '', restSec: '', note: '' },
+    { id: 'Ply_05', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Squat Jumps', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_06', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Banded Scissors', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_07', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Pogos', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_08', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Standing A-Skips', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
     // Athletic Movement
-    { id: 'AM_01', category: 'Athletic Movement', theme: 'Linear Power', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Drop Squat', sets: '1', reps: '5', duration: '', restSec: '30', note: '' },
-    { id: 'AM_02', category: 'Athletic Movement', theme: 'Linear Power', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Squat Jumps', sets: '1', reps: '5', duration: '', restSec: '45', note: '' },
-    { id: 'AM_03', category: 'Athletic Movement', theme: 'Linear Power', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Single Leg Bound (Distance)', sets: '2', reps: '5', duration: '', restSec: '45', note: '' },
-    { id: 'AM_06', category: 'Athletic Movement', theme: 'Sprint Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Sprint 15 Yards', sets: '3', reps: '1', duration: '15 yds', restSec: '60', note: '' },
+    { id: 'AM_01', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Drop Squat', sets: '1', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'AM_02', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Squat Jumps', sets: '1', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'AM_03', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Single Leg Bound (Distance)', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'AM_04', category: 'Athletic Movement', theme: 'I am Speed', badge: 'Low Impact', block: 'Movement Mechanics & Speed', text: 'Jog 15 Yards', sets: '3', reps: '15 yds', duration: '', restSec: '', note: '' },
+    { id: 'AM_05', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Jog, Sprint, Jog', sets: '3', reps: '30 yds', duration: '', restSec: '', note: '' },
+    { id: 'AM_06', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Sprint 15 Yards', sets: '3', reps: '15yds', duration: '', restSec: '', note: '' },
+    { id: 'AM_07', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Crossover to High Knee Extension', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'AM_08', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Crossover to Acceleration (5 yds)', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'AM_9', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Crossover, Accel, Decel, Breakdown', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'AM_10', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: '5 Yd, 10 Yd Shuttle Run', sets: '1', reps: '3', duration: '', restSec: '', note: '' },
     // Shooting
-    { id: 'shooting_step_down_power_shooting', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'High Intensity', block: 'Shooting', text: 'Step-Down Power Shooting', sets: '2', reps: '30R / 30L', duration: '', restSec: '60', note: 'Feed from X' },
-    { id: 'shooting_stationary_8m_power_shots', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'Low Impact', block: 'Shooting', text: 'Stationary 8M Power Shots', sets: '2', reps: '30R / 30L', duration: '', restSec: '45', note: '' },
-    { id: 'shooting_wing_catch_shoot', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'Low Impact', block: 'Shooting', text: 'Wing Catch & Shoot', sets: '2', reps: '30R / 30L', duration: '', restSec: '45', note: 'Sell the look up field' },
+    { id: 'Sh_01', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'High Intensity', block: 'Shooting', text: 'Step-Down Power Shooting', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Feed from X' },
+    { id: 'Sh_02', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'Low Impact', block: 'Shooting', text: 'Stationary 8M Power Shots', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'Sh_03', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'Low Impact', block: 'Shooting', text: 'Elbow High-Corner Finishing', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'Sh_04', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'Low Impact', block: 'Shooting', text: 'Wing Catch & Shoot', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Sell the look up field' },
+    { id: 'Sh_05', category: 'Shooting', theme: 'Crease Craft', badge: 'Low Impact', block: 'Shooting', text: 'Ground Ball to Side Arm Shots', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'Sh_06', category: 'Shooting', theme: 'Crease Craft', badge: 'Low Impact', block: 'Shooting', text: 'Quick Stick Crease Finishing', sets: '2', reps: '40R / 40L', duration: '', restSec: '', note: '' },
+    { id: 'Sh_07', category: 'Shooting', theme: 'Crease Craft', badge: 'High Intensity', block: 'Shooting', text: 'Crease Roll & Pop Power Shots', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Roll dummy, pop to space, blast' },
+    { id: 'Sh_08', category: 'Shooting', theme: 'Crease Craft', badge: 'High Intensity', block: 'Shooting', text: 'Backside Cuts', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Flash across crease low-to-high' },
+    { id: 'Sh_09', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'High Intensity', block: 'Shooting', text: 'Hitch & Step-Down Shots', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'Sh_10', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'High Intensity', block: 'Shooting', text: 'BTB Shooting on the Run', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Cutting from different areas' },
     // Dodging & Shooting
-    { id: 'dodging_shooting_dodging_dummies_from_x', category: 'Dodging & Shooting', theme: 'On The Run', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Dodging Dummies from X', sets: '2', reps: '30R / 30L', duration: '', restSec: '60', note: '' },
-    { id: 'dodging_shooting_sweeping_power_dodge', category: 'Dodging & Shooting', theme: 'On The Run', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Sweeping Power Dodge', sets: '2', reps: '30R / 30L', duration: '', restSec: '60', note: '' },
+    { id: 'DS_01', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Dodging Dummies from X', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'DS_02', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Sweeping Power Dodge', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'DS_03', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Pick & Roll (W/ Parent)', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'set pick & roll to cage' },
+    { id: 'DS_04', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Wing Dodges', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'DS_05', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Jab Step, Bounce & Drive', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'DS_06', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: '1 Hand Catch, Split Dodge to shot', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'DS_07', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Top-Center Split Dodge to Alley Shot', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
     // Stickwork
-    { id: 'stickwork_pass_catch', category: 'Stickwork', theme: 'Wall Ball', badge: 'Foundation', block: 'Stickwork', text: 'Pass & Catch', sets: '2', reps: '125R / 125L', duration: '', restSec: '30', note: '' },
-    { id: 'stickwork_one_handed_catch_pass', category: 'Stickwork', theme: 'Wall Ball', badge: 'Foundation', block: 'Stickwork', text: 'One-Handed Catch & Pass', sets: '2', reps: '125R / 125L', duration: '', restSec: '30', note: '' },
+    { id: 'SW_01', category: 'Stickwork', theme: 'Stick Wizard', badge: 'Low Impact', block: 'Stick Skills', text: 'Pass & Catch', sets: '2', reps: '125R / 125L', duration: '', restSec: '', note: '' },
+    { id: 'SW_02', category: 'Stickwork', theme: 'Stick Wizard', badge: 'Low Impact', block: 'Stick Skills', text: 'One-Handed Catch & Pass', sets: '2', reps: '125R / 125L', duration: '', restSec: '', note: '' },
+    { id: 'SW_03', category: 'Stickwork', theme: 'Stick Wizard', badge: 'Low Impact', block: 'Stick Skills', text: 'BTB Passes', sets: '2', reps: '50R / 50L', duration: '', restSec: '', note: '' },
 ];
 
 export function getDefaultWarmupDrills(drills) {
     return drills.filter(
-        (d) => d.category === 'Warmup & Cooldown' && /pre|warm/i.test(`${d.theme || ''} ${d.block || ''} ${d.id || ''}`)
+        (d) =>
+            d.category === 'Warmup' ||
+            (d.category === 'Warmup & Cooldown' && /pre|warm/i.test(`${d.theme || ''} ${d.block || ''} ${d.id || ''}`))
     );
 }
 
 export function getDefaultCooldownDrills(drills) {
     return drills.filter(
-        (d) => d.category === 'Warmup & Cooldown' && /post|cool/i.test(`${d.theme || ''} ${d.block || ''} ${d.id || ''}`)
+        (d) =>
+            d.category === 'Cooldown' ||
+            (d.category === 'Warmup & Cooldown' && /post|cool/i.test(`${d.theme || ''} ${d.block || ''} ${d.id || ''}`))
     );
 }
 
