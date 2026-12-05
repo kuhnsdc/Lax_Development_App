@@ -7,6 +7,7 @@ import {
     buildDefaultPlanAssignments,
     buildDefaultPlanSections,
     createDefaultWarmupCooldownSections,
+    syncLockedWarmupCooldownInPlans,
 } from './templates.js';
 
 const listeners = new Set();
@@ -101,12 +102,13 @@ function loadState() {
             ...fallback.planAssignments,
             ...(parsed.planAssignments || {}),
         };
-        const planSections = parsed.planSections
+        const rawPlanSections = parsed.planSections
             ? {
                   ...fallback.planSections,
                   ...parsed.planSections,
               }
             : hydratePlanSectionsFromAssignments(planAssignments, drills);
+        const syncedPlans = syncLockedWarmupCooldownInPlans(rawPlanSections, planAssignments, drills);
 
         return {
             ...fallback,
@@ -120,8 +122,8 @@ function loadState() {
             athletes: Array.isArray(parsed.athletes) && parsed.athletes.length > 0 ? parsed.athletes : fallback.athletes,
             drills,
             drillsMeta: { ...fallback.drillsMeta, ...(parsed.drillsMeta || {}) },
-            planAssignments,
-            planSections,
+            planAssignments: syncedPlans.planAssignments,
+            planSections: syncedPlans.planSections,
             progress: parsed.progress || {},
             warmupLogs: parsed.warmupLogs || {},
             checkins: parsed.checkins || {},

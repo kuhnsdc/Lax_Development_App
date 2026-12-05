@@ -111,25 +111,83 @@ export function getDefaultCooldownDrills(drills) {
     );
 }
 
+export function isWarmupSection(sec) {
+    return sec?.locked === 'warmup' || /warm-?up|pre-?workout/i.test(`${sec?.title || ''} ${sec?.theme || ''}`);
+}
+
+export function isCooldownSection(sec) {
+    return sec?.locked === 'cooldown' || /cool-?down|post-?workout/i.test(`${sec?.title || ''} ${sec?.theme || ''}`);
+}
+
+export function isLockedSection(sec) {
+    return Boolean(sec?.locked) || isWarmupSection(sec) || isCooldownSection(sec);
+}
+
 export function createDefaultWarmupCooldownSections(drills) {
     const warmups = getDefaultWarmupDrills(drills);
     const cooldowns = getDefaultCooldownDrills(drills);
     return {
         warmup: {
             id: `sec_warmup_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            title: 'Pre-Workout Warm-Up',
+            title: warmups[0]?.block || 'Pre-Workout Warm-Up',
             theme: warmups[0]?.theme || 'Pre-Workout',
             category: 'Warmup & Cooldown',
+            locked: 'warmup',
             drillIds: warmups.map((d) => d.id),
         },
         cooldown: {
             id: `sec_cooldown_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            title: 'Post-Workout Cool-Down',
+            title: cooldowns[0]?.block || 'Post-Workout Cool-Down',
             theme: cooldowns[0]?.theme || 'Post-Workout',
             category: 'Warmup & Cooldown',
+            locked: 'cooldown',
             drillIds: cooldowns.map((d) => d.id),
         },
     };
+}
+
+export function syncLockedWarmupCooldownInPlans(planSections, planAssignments, drills) {
+    const { warmup, cooldown } = createDefaultWarmupCooldownSections(drills);
+    const nextSections = structuredClone(planSections || { default: {}, byPosition: {}, byAthlete: {} });
+    const nextAssignments = structuredClone(planAssignments || { default: {}, byPosition: {}, byAthlete: {} });
+
+    const syncDayList = (sections) => {
+        const middle = (sections || []).filter((s) => !isWarmupSection(s) && !isCooldownSection(s));
+        const existingWarmup = (sections || []).find((s) => isWarmupSection(s));
+        const existingCooldown = (sections || []).find((s) => isCooldownSection(s));
+
+        const syncedWarmup = {
+            ...warmup,
+            id: existingWarmup?.id || warmup.id,
+            drillIds: warmup.drillIds.length > 0 ? warmup.drillIds : existingWarmup?.drillIds || [],
+        };
+        const syncedCooldown = {
+            ...cooldown,
+            id: existingCooldown?.id || cooldown.id,
+            drillIds: cooldown.drillIds.length > 0 ? cooldown.drillIds : existingCooldown?.drillIds || [],
+        };
+        return [syncedWarmup, ...middle, syncedCooldown];
+    };
+
+    const syncDayMap = (secMap, assignMap) => {
+        Object.keys(secMap || {}).forEach((dayId) => {
+            const updated = syncDayList(secMap[dayId]);
+            secMap[dayId] = updated;
+            assignMap[dayId] = updated.flatMap((s) => s.drillIds || []);
+        });
+    };
+
+    syncDayMap(nextSections.default, nextAssignments.default);
+    Object.keys(nextSections.byPosition || {}).forEach((pos) => {
+        nextAssignments.byPosition[pos] = nextAssignments.byPosition[pos] || {};
+        syncDayMap(nextSections.byPosition[pos], nextAssignments.byPosition[pos]);
+    });
+    Object.keys(nextSections.byAthlete || {}).forEach((athId) => {
+        nextAssignments.byAthlete[athId] = nextAssignments.byAthlete[athId] || {};
+        syncDayMap(nextSections.byAthlete[athId], nextAssignments.byAthlete[athId]);
+    });
+
+    return { planSections: nextSections, planAssignments: nextAssignments };
 }
 
 function makeSectionFromDrills(id, drillList, fallbackTitle, fallbackTheme = '', fallbackCategory = '') {

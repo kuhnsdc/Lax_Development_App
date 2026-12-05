@@ -6,7 +6,11 @@ import {
     ALL_DRILLS_TAB,
     DRILLS_CACHE_KEY,
 } from './config.js';
-import { buildDeterministicDrillId, FALLBACK_DRILLS } from './templates.js';
+import {
+    buildDeterministicDrillId,
+    FALLBACK_DRILLS,
+    syncLockedWarmupCooldownInPlans,
+} from './templates.js';
 import { getState, setState } from './state.js';
 
 function parseGvizJson(rawText) {
@@ -159,15 +163,20 @@ export async function syncDrillsFromSheet() {
     }
 
     const now = new Date().toISOString();
-    setState((prev) => ({
-        ...prev,
-        drills: allCollected,
-        drillsMeta: {
-            source: 'google_sheets',
-            lastSyncedAt: now,
-            lastError: null,
-        },
-    }));
+    setState((prev) => {
+        const synced = syncLockedWarmupCooldownInPlans(prev.planSections, prev.planAssignments, allCollected);
+        return {
+            ...prev,
+            drills: allCollected,
+            planSections: synced.planSections,
+            planAssignments: synced.planAssignments,
+            drillsMeta: {
+                source: 'google_sheets',
+                lastSyncedAt: now,
+                lastError: null,
+            },
+        };
+    });
 
     return { count: allCollected.length, source: 'google_sheets' };
 }
