@@ -1,7 +1,13 @@
 // Local-First State Store with Offline Mutation Queue
 
 import { STORAGE_KEY, DEFAULT_COACH_PIN } from './config.js';
-import { DEFAULT_ATHLETES, FALLBACK_DRILLS, buildDefaultPlanAssignments } from './templates.js';
+import {
+    DEFAULT_ATHLETES,
+    FALLBACK_DRILLS,
+    buildDefaultPlanAssignments,
+    buildDefaultPlanSections,
+    createDefaultWarmupCooldownSections,
+} from './templates.js';
 
 const listeners = new Set();
 
@@ -62,6 +68,13 @@ function createInitialState() {
             byPosition: {},
             byAthlete: {},
         },
+        // Section-based plan structure with Theme metadata:
+        // planSections.default[dayId] = [{ id, title, theme, category, drillIds: [...] }, ...]
+        planSections: {
+            default: buildDefaultPlanSections(drills),
+            byPosition: {},
+            byAthlete: {},
+        },
         // progress[athleteId][dateKey][drillId] = { completedAt, xpAwarded }
         progress: {},
         // warmupLogs[athleteId][dateKey] = true
@@ -83,6 +96,18 @@ function loadState() {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') return fallback;
 
+        const drills = Array.isArray(parsed.drills) && parsed.drills.length > 0 ? parsed.drills : fallback.drills;
+        const planAssignments = {
+            ...fallback.planAssignments,
+            ...(parsed.planAssignments || {}),
+        };
+        const planSections = parsed.planSections
+            ? {
+                  ...fallback.planSections,
+                  ...parsed.planSections,
+              }
+            : hydratePlanSectionsFromAssignments(planAssignments, drills);
+
         return {
             ...fallback,
             ...parsed,
@@ -93,12 +118,10 @@ function loadState() {
             },
             settings: { ...fallback.settings, ...(parsed.settings || {}) },
             athletes: Array.isArray(parsed.athletes) && parsed.athletes.length > 0 ? parsed.athletes : fallback.athletes,
-            drills: Array.isArray(parsed.drills) && parsed.drills.length > 0 ? parsed.drills : fallback.drills,
+            drills,
             drillsMeta: { ...fallback.drillsMeta, ...(parsed.drillsMeta || {}) },
-            planAssignments: {
-                ...fallback.planAssignments,
-                ...(parsed.planAssignments || {}),
-            },
+            planAssignments,
+            planSections,
             progress: parsed.progress || {},
             warmupLogs: parsed.warmupLogs || {},
             checkins: parsed.checkins || {},
@@ -164,20 +187,105 @@ export function enqueueMutation(action, payload) {
     return item;
 }
 
+export function sectionsFromDrillIds(drillIds, drills, { includeDefaultWarmupCooldown = true } = {}) {
+    const byId = new Map(drills.map((d) => [d.id, d]));
+    const groups = [];
+    const groupMap = new Map();
+
+    (drillIds || []).forEach((id) => {
+        const d = byId.get(id);
+        if (!d) return;
+        const title = d.block || d.category || 'Drills';
+        const theme = d.theme || '';
+        const key = `${title}::${theme}`;
+        if (!groupMap.has(key)) {
+            const sec = {
+                id: `sec_${groups.length}_${Date.now().toString(36)}`,
+                title,
+                theme,
+                category: d.category || '',
+                drillIds: [],
+            };
+            groupMap.set(key, sec);
+            groups.push(sec);
+        }
+        groupMap.get(key).drillIds.push(d.id);
+    });
+
+    if (includeDefaultWarmupCooldown) {
+        const { warmup, cooldown } = createDefaultWarmupCooldownSections(drills);
+        const hasWarmup = groups.some((g) => /warm-?up|pre-workout/i.test(`${g.title} ${g.theme}`));
+        const hasCooldown = groups.some((g) => /cool-?down|post-workout/i.test(`${g.title} ${g.theme}`));
+        if (!hasWarmup && warmup.drillIds.length > 0) groups.unshift(warmup);
+        if (!hasCooldown && cooldown.drillIds.length > 0) groups.push(cooldown);
+    }
+
+    return groups;
+}
+
+function hydratePlanSectionsFromAssignments(planAssignments, drills) {
+    const convertMap = (dayMap) => {
+        const out = {};
+        Object.entries(dayMap || {}).forEach(([dayId, ids]) => {
+            const sections = sectionsFromDrillIds(ids, drills, { includeDefaultWarmupCooldown: true });
+            out[dayId] = sections;
+            dayMap[dayId] = sections.flatMap((s) => s.drillIds);
+        });
+        return out;
+    };
+
+    const byPosition = {};
+    Object.entries(planAssignments.byPosition || {}).forEach(([pos, dayMap]) => {
+        byPosition[pos] = convertMap(dayMap);
+    });
+    const byAthlete = {};
+    Object.entries(planAssignments.byAthlete || {}).forEach(([athId, dayMap]) => {
+        byAthlete[athId] = convertMap(dayMap);
+    });
+
+    return {
+        default: convertMap(planAssignments.default || {}),
+        byPosition,
+        byAthlete,
+    };
+}
+
+function resolveDrillsFromSectionsOrIds(sections, ids, byId) {
+    if (Array.isArray(sections) && sections.length > 0) {
+        const out = [];
+        sections.forEach((sec) => {
+            (sec.drillIds || []).forEach((id) => {
+                const d = byId.get(id);
+                if (d) {
+                    out.push({
+                        ...d,
+                        block: sec.title || d.block,
+                        theme: sec.theme || d.theme,
+                    });
+                }
+            });
+        });
+        if (out.length > 0) return out;
+    }
+    return (ids || []).map((id) => byId.get(id)).filter(Boolean);
+}
+
 export function getDayDrillsForAthlete(athlete, dayId, s = state) {
     if (!athlete) return [];
     const byId = new Map(s.drills.map((d) => [d.id, d]));
 
     // 1. Explicit athlete override
     const athleteIds = s.planAssignments?.byAthlete?.[athlete.id]?.[dayId];
-    if (Array.isArray(athleteIds) && athleteIds.length > 0) {
-        return athleteIds.map((id) => byId.get(id)).filter(Boolean);
+    const athleteSections = s.planSections?.byAthlete?.[athlete.id]?.[dayId];
+    if ((Array.isArray(athleteIds) && athleteIds.length > 0) || (Array.isArray(athleteSections) && athleteSections.some((sec) => sec.drillIds?.length > 0))) {
+        return resolveDrillsFromSectionsOrIds(athleteSections, athleteIds, byId);
     }
 
     // 2. Position override
     const posIds = s.planAssignments?.byPosition?.[athlete.position]?.[dayId];
-    if (Array.isArray(posIds) && posIds.length > 0) {
-        return posIds.map((id) => byId.get(id)).filter(Boolean);
+    const posSections = s.planSections?.byPosition?.[athlete.position]?.[dayId];
+    if ((Array.isArray(posIds) && posIds.length > 0) || (Array.isArray(posSections) && posSections.some((sec) => sec.drillIds?.length > 0))) {
+        return resolveDrillsFromSectionsOrIds(posSections, posIds, byId);
     }
 
     // 3. Sheet-tagged drills matching Position & Day (if coach filled those columns in Lax_DrillsV2)
@@ -192,7 +300,8 @@ export function getDayDrillsForAthlete(athlete, dayId, s = state) {
 
     // 4. Default schedule
     const defaultIds = s.planAssignments?.default?.[dayId] || [];
-    return defaultIds.map((id) => byId.get(id)).filter(Boolean);
+    const defaultSections = s.planSections?.default?.[dayId];
+    return resolveDrillsFromSectionsOrIds(defaultSections, defaultIds, byId);
 }
 
 export function resetAllLocalState() {

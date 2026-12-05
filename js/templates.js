@@ -99,23 +99,111 @@ export const FALLBACK_DRILLS = [
     { id: 'stickwork_one_handed_catch_pass', category: 'Stickwork', theme: 'Wall Ball', badge: 'Foundation', block: 'Stickwork', text: 'One-Handed Catch & Pass', sets: '2', reps: '125R / 125L', duration: '', restSec: '30', note: '' },
 ];
 
-export function buildDefaultPlanAssignments(drills) {
-    const byCat = (cat) => drills.filter((d) => d.category === cat).map((d) => d.id);
+export function getDefaultWarmupDrills(drills) {
+    return drills.filter(
+        (d) => d.category === 'Warmup & Cooldown' && /pre|warm/i.test(`${d.theme || ''} ${d.block || ''} ${d.id || ''}`)
+    );
+}
+
+export function getDefaultCooldownDrills(drills) {
+    return drills.filter(
+        (d) => d.category === 'Warmup & Cooldown' && /post|cool/i.test(`${d.theme || ''} ${d.block || ''} ${d.id || ''}`)
+    );
+}
+
+export function createDefaultWarmupCooldownSections(drills) {
+    const warmups = getDefaultWarmupDrills(drills);
+    const cooldowns = getDefaultCooldownDrills(drills);
+    return {
+        warmup: {
+            id: `sec_warmup_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title: 'Pre-Workout Warm-Up',
+            theme: warmups[0]?.theme || 'Pre-Workout',
+            category: 'Warmup & Cooldown',
+            drillIds: warmups.map((d) => d.id),
+        },
+        cooldown: {
+            id: `sec_cooldown_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title: 'Post-Workout Cool-Down',
+            theme: cooldowns[0]?.theme || 'Post-Workout',
+            category: 'Warmup & Cooldown',
+            drillIds: cooldowns.map((d) => d.id),
+        },
+    };
+}
+
+function makeSectionFromDrills(id, drillList, fallbackTitle, fallbackTheme = '', fallbackCategory = '') {
+    const first = drillList[0];
+    return {
+        id,
+        title: first?.block || fallbackTitle,
+        theme: first?.theme || fallbackTheme,
+        category: first?.category || fallbackCategory,
+        drillIds: drillList.map((d) => d.id),
+    };
+}
+
+export function buildDefaultPlanSections(drills) {
+    const byCat = (cat) => drills.filter((d) => d.category === cat);
     const stick = byCat('Stickwork');
     const shoot = byCat('Shooting');
     const dodge = byCat('Dodging & Shooting');
     const plyo = byCat('Plyometrics');
     const move = byCat('Athletic Movement');
 
-    return {
-        monday: [...stick.slice(0, 2), ...shoot.slice(0, 2)],
-        tuesday: [...plyo.slice(0, 3), ...dodge.slice(0, 2)],
-        wednesday: [...stick, ...shoot.slice(1, 3)],
-        thursday: [...plyo.slice(0, 2), ...dodge],
-        friday: [...stick.slice(0, 2), ...shoot, ...dodge.slice(0, 1)],
-        am_day1: [...move.slice(0, 4)],
-        am_day2: [...move.slice(0, 3), ...plyo.slice(0, 2)],
-        am_day3: [...move],
-        am_day4: [...plyo, ...move.slice(0, 2)],
+    const wrap = (dayKey, middle) => {
+        const { warmup, cooldown } = createDefaultWarmupCooldownSections(drills);
+        return [
+            { ...warmup, id: `${dayKey}_warmup` },
+            ...middle,
+            { ...cooldown, id: `${dayKey}_cooldown` },
+        ];
     };
+
+    return {
+        monday: wrap('mon', [
+            makeSectionFromDrills('mon_stick', stick.slice(0, 2), 'Stickwork', 'Wall Ball', 'Stickwork'),
+            makeSectionFromDrills('mon_shoot', shoot.slice(0, 2), 'Shooting', 'Becoming a Badass Shooter', 'Shooting'),
+        ]),
+        tuesday: wrap('tue', [
+            makeSectionFromDrills('tue_plyo', plyo.slice(0, 3), 'Plyometrics', 'Dynamic Prep', 'Plyometrics'),
+            makeSectionFromDrills('tue_dodge', dodge.slice(0, 2), 'Dodging & Shooting on the Run', 'On The Run', 'Dodging & Shooting'),
+        ]),
+        wednesday: wrap('wed', [
+            makeSectionFromDrills('wed_stick', stick, 'Stickwork', 'Wall Ball', 'Stickwork'),
+            makeSectionFromDrills('wed_shoot', shoot.slice(1, 3), 'Shooting', 'Becoming a Badass Shooter', 'Shooting'),
+        ]),
+        thursday: wrap('thu', [
+            makeSectionFromDrills('thu_plyo', plyo.slice(0, 2), 'Plyometrics', 'Dynamic Prep', 'Plyometrics'),
+            makeSectionFromDrills('thu_dodge', dodge, 'Dodging & Shooting on the Run', 'On The Run', 'Dodging & Shooting'),
+        ]),
+        friday: wrap('fri', [
+            makeSectionFromDrills('fri_stick', stick.slice(0, 2), 'Stickwork', 'Wall Ball', 'Stickwork'),
+            makeSectionFromDrills('fri_shoot', shoot, 'Shooting', 'Becoming a Badass Shooter', 'Shooting'),
+            makeSectionFromDrills('fri_dodge', dodge.slice(0, 1), 'Dodging & Shooting on the Run', 'On The Run', 'Dodging & Shooting'),
+        ]),
+        am_day1: wrap('am1', [
+            makeSectionFromDrills('am1_move', move.slice(0, 4), 'Movement Mechanics & Speed', 'Linear Power', 'Athletic Movement'),
+        ]),
+        am_day2: wrap('am2', [
+            makeSectionFromDrills('am2_move', move.slice(0, 3), 'Movement Mechanics & Speed', 'Linear Power', 'Athletic Movement'),
+            makeSectionFromDrills('am2_plyo', plyo.slice(0, 2), 'Plyometrics', 'Dynamic Prep', 'Plyometrics'),
+        ]),
+        am_day3: wrap('am3', [
+            makeSectionFromDrills('am3_move', move, 'Movement Mechanics & Speed', 'Linear Power', 'Athletic Movement'),
+        ]),
+        am_day4: wrap('am4', [
+            makeSectionFromDrills('am4_plyo', plyo, 'Plyometrics', 'Dynamic Prep', 'Plyometrics'),
+            makeSectionFromDrills('am4_move', move.slice(0, 2), 'Movement Mechanics & Speed', 'Linear Power', 'Athletic Movement'),
+        ]),
+    };
+}
+
+export function buildDefaultPlanAssignments(drills) {
+    const sectionsByDay = buildDefaultPlanSections(drills);
+    const out = {};
+    Object.entries(sectionsByDay).forEach(([dayId, sections]) => {
+        out[dayId] = sections.flatMap((s) => s.drillIds);
+    });
+    return out;
 }

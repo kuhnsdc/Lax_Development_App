@@ -16,14 +16,17 @@ import {
     getDayDrillsForAthlete,
     getState,
     resetAllLocalState,
+    sectionsFromDrillIds,
     setState,
 } from '../state.js';
+import { createDefaultWarmupCooldownSections } from '../templates.js';
 import { syncAll, syncDrillsFromSheet } from '../sync.js';
 
 let coachSubTab = 'readiness'; // 'readiness' | 'schedule' | 'roster' | 'archive'
 let scheduleTarget = 'default'; // 'default' | 'pos:Attack' | 'ath:ath_mo'
 let scheduleDayId = 'monday';
 let scheduleCategoryFilter = 'All';
+let activeSectionPickerId = null;
 
 export function renderCoachView(container, { openModal, closeModal, showToast }) {
     const state = getState();
@@ -223,25 +226,93 @@ function getAssignedIdsForTarget(state, target, dayId) {
     return [];
 }
 
+function getSectionsForTarget(state, target, dayId) {
+    let existingSections = null;
+    if (target === 'default') existingSections = state.planSections?.default?.[dayId];
+    else if (target.startsWith('pos:')) existingSections = state.planSections?.byPosition?.[target.slice(4)]?.[dayId];
+    else if (target.startsWith('ath:')) existingSections = state.planSections?.byAthlete?.[target.slice(4)]?.[dayId];
+
+    if (Array.isArray(existingSections) && existingSections.length > 0) {
+        return existingSections;
+    }
+
+    const existingIds = getAssignedIdsForTarget(state, target, dayId);
+    if (existingIds.length > 0) {
+        return sectionsFromDrillIds(existingIds, state.drills, { includeDefaultWarmupCooldown: true });
+    }
+
+    const { warmup, cooldown } = createDefaultWarmupCooldownSections(state.drills);
+    return [warmup, cooldown];
+}
+
+function saveSectionsForTarget(target, dayId, nextSections, showToast) {
+    const nextIds = nextSections.flatMap((s) => s.drillIds || []);
+    setState((prev) => {
+        const nextPlans = structuredClone(prev.planAssignments);
+        const nextPlanSections = structuredClone(prev.planSections || { default: {}, byPosition: {}, byAthlete: {} });
+
+        if (target === 'default') {
+            nextPlans.default[dayId] = nextIds;
+            nextPlanSections.default[dayId] = nextSections;
+        } else if (target.startsWith('pos:')) {
+            const pos = target.slice(4);
+            nextPlans.byPosition[pos] = nextPlans.byPosition[pos] || {};
+            nextPlans.byPosition[pos][dayId] = nextIds;
+            nextPlanSections.byPosition[pos] = nextPlanSections.byPosition[pos] || {};
+            nextPlanSections.byPosition[pos][dayId] = nextSections;
+        } else if (target.startsWith('ath:')) {
+            const athId = target.slice(4);
+            nextPlans.byAthlete[athId] = nextPlans.byAthlete[athId] || {};
+            nextPlans.byAthlete[athId][dayId] = nextIds;
+            nextPlanSections.byAthlete[athId] = nextPlanSections.byAthlete[athId] || {};
+            nextPlanSections.byAthlete[athId][dayId] = nextSections;
+        }
+        return { ...prev, planAssignments: nextPlans, planSections: nextPlanSections };
+    });
+
+    enqueueMutation('savePlanAssignment', {
+        target,
+        dayId,
+        drillIds: nextIds,
+    });
+    if (showToast) showToast('Schedule updated');
+}
+
+function getSectionPresets(drills) {
+    const seen = new Map();
+    drills.forEach((d) => {
+        const title = d.block || d.category || '';
+        const theme = d.theme || '';
+        const category = d.category || '';
+        if (!title) return;
+        const key = `${title}::${theme}`;
+        if (!seen.has(key)) {
+            seen.set(key, { key, title, theme, category });
+        }
+    });
+    return Array.from(seen.values());
+}
+
 function renderScheduleBuilderTab(body, state, showToast) {
     const categories = ['All', ...new Set(state.drills.map((d) => d.category).filter(Boolean))];
     const allDays = [...DAYS, ...MOVE_DAYS];
-    const assignedSet = new Set(getAssignedIdsForTarget(state, scheduleTarget, scheduleDayId));
-    const filteredDrills = state.drills.filter(
-        (d) => scheduleCategoryFilter === 'All' || d.category === scheduleCategoryFilter
-    );
+    const sections = getSectionsForTarget(state, scheduleTarget, scheduleDayId);
+    const byId = new Map(state.drills.map((d) => [d.id, d]));
+    const totalDrills = sections.reduce((sum, s) => sum + (s.drillIds?.length || 0), 0);
+    const presets = getSectionPresets(state.drills);
+    const defaultPreset = presets.find((p) => !/warm-?up|cool-?down/i.test(p.title)) || presets[0];
 
     body.innerHTML = `
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-sm font-bold text-white">Category-Based Schedule Builder</h2>
-                    <p class="text-xs text-slate-400">Assign drills from Lax_DrillsV2 to Default, Position, or Individual Athlete schedules</p>
+                    <h2 class="text-sm font-bold text-white">Section-Based Plan Builder</h2>
+                    <p class="text-xs text-slate-400">Warmup &amp; Cooldown are included by default. Add sections with their theme, then add drills to each section.</p>
                 </div>
-                <span class="text-xs font-bold text-brand-400">${assignedSet.size} drills assigned</span>
+                <span class="text-xs font-bold text-brand-400">${sections.length} sections • ${totalDrills} drills</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <select id="sched-target-select" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     <option value="default" ${scheduleTarget === 'default' ? 'selected' : ''}>Default Team Plan</option>
                     ${POSITIONS.map((p) => `<option value="pos:${p}" ${scheduleTarget === `pos:${p}` ? 'selected' : ''}>Position: ${p}</option>`).join('')}
@@ -251,27 +322,122 @@ function renderScheduleBuilderTab(body, state, showToast) {
                 <select id="sched-day-select" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
                     ${allDays.map((d) => `<option value="${d.id}" ${scheduleDayId === d.id ? 'selected' : ''}>${escapeHtml(d.label)}</option>`).join('')}
                 </select>
-
-                <select id="sched-cat-select" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white">
-                    ${categories.map((c) => `<option value="${escapeHtml(c)}" ${scheduleCategoryFilter === c ? 'selected' : ''}>Category: ${escapeHtml(c)}</option>`).join('')}
-                </select>
             </div>
 
-            <div class="max-h-96 overflow-y-auto space-y-2 pr-1">
-                ${filteredDrills
-                    .map((d) => {
-                        const checked = assignedSet.has(d.id);
+            <!-- Add Section Form -->
+            <form id="sched-add-section-form" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                <div class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-brand-400"></i> Add Section
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <select id="sched-section-preset" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white">
+                        ${presets
+                            .map(
+                                (p) => `<option value="${escapeHtml(p.key)}" ${defaultPreset?.key === p.key ? 'selected' : ''}>${escapeHtml(p.title)}${p.theme ? ` (${escapeHtml(p.theme)})` : ''}</option>`
+                            )
+                            .join('')}
+                        <option value="__custom__">Custom Section...</option>
+                    </select>
+                    <input id="sched-section-title" type="text" required value="${escapeHtml(defaultPreset?.title || '')}" placeholder="Section Name (e.g. Shooting)"
+                        class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white">
+                    <input id="sched-section-theme" type="text" value="${escapeHtml(defaultPreset?.theme || '')}" placeholder="Theme (e.g. Becoming a Badass Shooter)"
+                        class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white">
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition">
+                        <i class="fa-solid fa-plus mr-1"></i>Add Section
+                    </button>
+                </div>
+            </form>
+
+            <!-- Plan Sections -->
+            <div class="space-y-3">
+                ${sections
+                    .map((sec, idx) => {
+                        const secDrills = (sec.drillIds || []).map((id) => byId.get(id)).filter(Boolean);
+                        const secDrillSet = new Set(sec.drillIds || []);
+                        const isPickerOpen = activeSectionPickerId === sec.id;
+                        const pickerDrills = isPickerOpen
+                            ? state.drills.filter((d) => {
+                                  if (scheduleCategoryFilter === 'All') return true;
+                                  return d.category === scheduleCategoryFilter;
+                              })
+                            : [];
+
                         return `
-                            <button type="button" data-drill-id="${escapeHtml(d.id)}"
-                                class="sched-drill-toggle w-full text-left p-3 rounded-2xl border transition flex items-center justify-between gap-3 ${checked ? 'bg-brand-500/10 border-brand-500/40' : 'bg-slate-950/60 border-slate-800'}">
-                                <div class="min-w-0">
-                                    <div class="text-xs font-bold text-white truncate">${escapeHtml(d.text)}</div>
-                                    <div class="text-[11px] text-slate-400 truncate">${escapeHtml(d.category)} • ${escapeHtml(d.block)} ${d.sets ? `• ${d.sets}x${d.reps}` : ''}</div>
+                            <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-2 flex-wrap min-w-0">
+                                        <span class="text-xs font-bold text-white">${escapeHtml(sec.title)}</span>
+                                        ${sec.theme ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">Theme: ${escapeHtml(sec.theme)}</span>` : ''}
+                                        <span class="text-[11px] text-slate-500">${secDrills.length} drills</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" data-sec-picker="${escapeHtml(sec.id)}"
+                                            class="sec-picker-toggle px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isPickerOpen ? 'bg-brand-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-brand-300'}">
+                                            <i class="fa-solid ${isPickerOpen ? 'fa-check' : 'fa-plus'} mr-1"></i>${isPickerOpen ? 'Done' : 'Add Drills'}
+                                        </button>
+                                        ${idx > 0 ? `<button type="button" data-sec-move="${escapeHtml(sec.id)}" data-dir="-1" class="sec-move-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]" title="Move Up"><i class="fa-solid fa-arrow-up"></i></button>` : ''}
+                                        ${idx < sections.length - 1 ? `<button type="button" data-sec-move="${escapeHtml(sec.id)}" data-dir="1" class="sec-move-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]" title="Move Down"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
+                                        <button type="button" data-sec-remove="${escapeHtml(sec.id)}" class="sec-remove-btn px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px]" title="Remove Section"><i class="fa-solid fa-trash"></i></button>
+                                    </div>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${checked ? 'bg-brand-600 text-white' : 'bg-slate-800 text-slate-400'}">
-                                    ${checked ? 'Assigned' : 'Add'}
-                                </span>
-                            </button>
+
+                                ${
+                                    secDrills.length === 0
+                                        ? `<div class="text-[11px] text-slate-500 italic py-1">No drills in this section yet. Click "Add Drills" to populate it.</div>`
+                                        : `<div class="space-y-1.5">
+                                            ${secDrills
+                                                .map(
+                                                    (d) => `
+                                                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800/80">
+                                                        <div class="min-w-0">
+                                                            <div class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(d.text)}</div>
+                                                            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(d.category)}${d.sets ? ` • ${d.sets}x${d.reps}` : ''}</div>
+                                                        </div>
+                                                        <button type="button" data-sec-id="${escapeHtml(sec.id)}" data-drill-id="${escapeHtml(d.id)}"
+                                                            class="sec-drill-remove px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 text-[11px]" title="Remove drill">
+                                                            <i class="fa-solid fa-xmark"></i>
+                                                        </button>
+                                                    </div>
+                                                `
+                                                )
+                                                .join('')}
+                                           </div>`
+                                }
+
+                                ${
+                                    isPickerOpen
+                                        ? `<div class="mt-2 pt-2.5 border-t border-slate-800 space-y-2">
+                                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                                    <span class="text-[11px] font-bold text-slate-300">Add Drills to ${escapeHtml(sec.title)}</span>
+                                                    <select id="sched-cat-select" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] text-white">
+                                                        ${categories.map((c) => `<option value="${escapeHtml(c)}" ${scheduleCategoryFilter === c ? 'selected' : ''}>Category: ${escapeHtml(c)}</option>`).join('')}
+                                                    </select>
+                                                </div>
+                                                <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
+                                                    ${pickerDrills
+                                                        .map((d) => {
+                                                            const inSec = secDrillSet.has(d.id);
+                                                            return `
+                                                                <button type="button" data-sec-id="${escapeHtml(sec.id)}" data-drill-id="${escapeHtml(d.id)}"
+                                                                    class="sec-drill-toggle w-full text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${inSec ? 'bg-brand-500/10 border-brand-500/40' : 'bg-slate-900 border-slate-800 hover:border-slate-700'}">
+                                                                    <div class="min-w-0">
+                                                                        <div class="text-xs font-semibold text-white truncate">${escapeHtml(d.text)}</div>
+                                                                        <div class="text-[10px] text-slate-400 truncate">${escapeHtml(d.category)} • ${escapeHtml(d.theme || d.block)}</div>
+                                                                    </div>
+                                                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${inSec ? 'bg-brand-600 text-white' : 'bg-slate-800 text-slate-300'}">
+                                                                        ${inSec ? 'Added' : '+ Add'}
+                                                                    </span>
+                                                                </button>
+                                                            `;
+                                                        })
+                                                        .join('')}
+                                                </div>
+                                           </div>`
+                                        : ''
+                                }
+                            </div>
                         `;
                     })
                     .join('')}
@@ -281,10 +447,12 @@ function renderScheduleBuilderTab(body, state, showToast) {
 
     document.getElementById('sched-target-select')?.addEventListener('change', (e) => {
         scheduleTarget = e.target.value;
+        activeSectionPickerId = null;
         renderScheduleBuilderTab(body, getState(), showToast);
     });
     document.getElementById('sched-day-select')?.addEventListener('change', (e) => {
         scheduleDayId = e.target.value;
+        activeSectionPickerId = null;
         renderScheduleBuilderTab(body, getState(), showToast);
     });
     document.getElementById('sched-cat-select')?.addEventListener('change', (e) => {
@@ -292,36 +460,111 @@ function renderScheduleBuilderTab(body, state, showToast) {
         renderScheduleBuilderTab(body, getState(), showToast);
     });
 
-    body.querySelectorAll('.sched-drill-toggle').forEach((btn) => {
+    document.getElementById('sched-section-preset')?.addEventListener('change', (e) => {
+        const val = e.target.value;
+        const titleInput = document.getElementById('sched-section-title');
+        const themeInput = document.getElementById('sched-section-theme');
+        if (val === '__custom__') {
+            if (titleInput) titleInput.value = '';
+            if (themeInput) themeInput.value = '';
+            titleInput?.focus();
+            return;
+        }
+        const match = presets.find((p) => p.key === val);
+        if (match) {
+            if (titleInput) titleInput.value = match.title;
+            if (themeInput) themeInput.value = match.theme;
+        }
+    });
+
+    document.getElementById('sched-add-section-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('sched-section-title')?.value.trim();
+        const theme = document.getElementById('sched-section-theme')?.value.trim() || '';
+        const presetKey = document.getElementById('sched-section-preset')?.value;
+        const matchedPreset = presets.find((p) => p.key === presetKey);
+        if (!title) return;
+
+        const newSec = {
+            id: `sec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            theme,
+            category: matchedPreset?.category || '',
+            drillIds: [],
+        };
+
+        const current = getSectionsForTarget(getState(), scheduleTarget, scheduleDayId);
+        const cooldownIdx = current.findIndex((s) => /cool-?down|post-workout/i.test(`${s.title} ${s.theme}`));
+        const nextSections = [...current];
+        if (cooldownIdx >= 0) nextSections.splice(cooldownIdx, 0, newSec);
+        else nextSections.push(newSec);
+
+        if (matchedPreset?.category) scheduleCategoryFilter = matchedPreset.category;
+        else scheduleCategoryFilter = 'All';
+        activeSectionPickerId = newSec.id;
+
+        saveSectionsForTarget(scheduleTarget, scheduleDayId, nextSections, showToast);
+    });
+
+    body.querySelectorAll('.sec-picker-toggle').forEach((btn) => {
         btn.addEventListener('click', () => {
+            const secId = btn.dataset.secPicker;
+            if (activeSectionPickerId === secId) {
+                activeSectionPickerId = null;
+            } else {
+                activeSectionPickerId = secId;
+                const sec = getSectionsForTarget(getState(), scheduleTarget, scheduleDayId).find((s) => s.id === secId);
+                scheduleCategoryFilter = sec?.category || 'All';
+            }
+            renderScheduleBuilderTab(body, getState(), showToast);
+        });
+    });
+
+    body.querySelectorAll('.sec-move-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const secId = btn.dataset.secMove;
+            const dir = Number(btn.dataset.dir);
+            const current = [...getSectionsForTarget(getState(), scheduleTarget, scheduleDayId)];
+            const idx = current.findIndex((s) => s.id === secId);
+            const swapIdx = idx + dir;
+            if (idx < 0 || swapIdx < 0 || swapIdx >= current.length) return;
+            [current[idx], current[swapIdx]] = [current[swapIdx], current[idx]];
+            saveSectionsForTarget(scheduleTarget, scheduleDayId, current, showToast);
+        });
+    });
+
+    body.querySelectorAll('.sec-remove-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const secId = btn.dataset.secRemove;
+            const nextSections = getSectionsForTarget(getState(), scheduleTarget, scheduleDayId).filter((s) => s.id !== secId);
+            if (activeSectionPickerId === secId) activeSectionPickerId = null;
+            saveSectionsForTarget(scheduleTarget, scheduleDayId, nextSections, showToast);
+        });
+    });
+
+    body.querySelectorAll('.sec-drill-remove').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const secId = btn.dataset.secId;
             const drillId = btn.dataset.drillId;
-            const current = new Set(getAssignedIdsForTarget(getState(), scheduleTarget, scheduleDayId));
-            if (current.has(drillId)) current.delete(drillId);
-            else current.add(drillId);
-            const nextIds = Array.from(current);
+            const nextSections = getSectionsForTarget(getState(), scheduleTarget, scheduleDayId).map((s) =>
+                s.id === secId ? { ...s, drillIds: (s.drillIds || []).filter((id) => id !== drillId) } : s
+            );
+            saveSectionsForTarget(scheduleTarget, scheduleDayId, nextSections, showToast);
+        });
+    });
 
-            setState((prev) => {
-                const nextPlans = structuredClone(prev.planAssignments);
-                if (scheduleTarget === 'default') {
-                    nextPlans.default[scheduleDayId] = nextIds;
-                } else if (scheduleTarget.startsWith('pos:')) {
-                    const pos = scheduleTarget.slice(4);
-                    nextPlans.byPosition[pos] = nextPlans.byPosition[pos] || {};
-                    nextPlans.byPosition[pos][scheduleDayId] = nextIds;
-                } else if (scheduleTarget.startsWith('ath:')) {
-                    const athId = scheduleTarget.slice(4);
-                    nextPlans.byAthlete[athId] = nextPlans.byAthlete[athId] || {};
-                    nextPlans.byAthlete[athId][scheduleDayId] = nextIds;
-                }
-                return { ...prev, planAssignments: nextPlans };
+    body.querySelectorAll('.sec-drill-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const secId = btn.dataset.secId;
+            const drillId = btn.dataset.drillId;
+            const nextSections = getSectionsForTarget(getState(), scheduleTarget, scheduleDayId).map((s) => {
+                if (s.id !== secId) return s;
+                const set = new Set(s.drillIds || []);
+                if (set.has(drillId)) set.delete(drillId);
+                else set.add(drillId);
+                return { ...s, drillIds: Array.from(set) };
             });
-
-            enqueueMutation('savePlanAssignment', {
-                target: scheduleTarget,
-                dayId: scheduleDayId,
-                drillIds: nextIds,
-            });
-            showToast('Schedule updated');
+            saveSectionsForTarget(scheduleTarget, scheduleDayId, nextSections, showToast);
         });
     });
 }

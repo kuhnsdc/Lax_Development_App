@@ -411,12 +411,16 @@ function renderChecklistHtml(dayDrills, dayProgress) {
     return `
         <div class="space-y-3">
             ${groups
-                .map(
-                    ([blockTitle, items]) => `
+                .map(([blockTitle, items]) => {
+                    const theme = items.find((i) => i.theme)?.theme || '';
+                    return `
                     <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">${escapeHtml(blockTitle)}</h3>
-                            <span class="text-[11px] font-semibold text-slate-500">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">${escapeHtml(blockTitle)}</h3>
+                                ${theme ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">${escapeHtml(theme)}</span>` : ''}
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-500 shrink-0">
                                 ${items.filter((i) => Boolean(dayProgress[i.id])).length}/${items.length}
                             </span>
                         </div>
@@ -424,8 +428,8 @@ function renderChecklistHtml(dayDrills, dayProgress) {
                             ${items.map((drill) => renderDrillRowHtml(drill, Boolean(dayProgress[drill.id]))).join('')}
                         </div>
                     </div>
-                `
-                )
+                `;
+                })
                 .join('')}
         </div>
     `;
