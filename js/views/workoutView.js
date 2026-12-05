@@ -6,6 +6,7 @@ import {
     completeDailyWarmup,
     getLevelInfo,
     submitDailyCheckin,
+    toggleBlockCompletion,
     toggleDrillCompletion,
 } from '../gamification.js';
 import {
@@ -134,16 +135,16 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
                     ${DAYS
-                        .map((d) => {
-                            const active = d.id === activeDayId;
-                            return `
+            .map((d) => {
+                const active = d.id === activeDayId;
+                return `
                                 <button type="button" data-day-id="${d.id}"
                                     class="day-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${active ? 'bg-brand-600 border-brand-500 text-white shadow' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">
                                     ${escapeHtml(d.short)}
                                 </button>
                             `;
-                        })
-                        .join('')}
+            })
+            .join('')}
                 </div>
 
                 <div class="inline-flex bg-slate-900 border border-slate-800 rounded-xl p-1">
@@ -174,49 +175,47 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
 
                     <div class="inline-flex items-center bg-slate-950 border border-slate-800 rounded-xl p-0.5 gap-0.5 ${moveEnabled ? '' : 'opacity-60'}">
                         ${[2, 3]
-                            .map((opt) => {
-                                const selected = activeMoveOption === opt && moveEnabled;
-                                return `
+            .map((opt) => {
+                const selected = activeMoveOption === opt && moveEnabled;
+                return `
                                     <button type="button" data-move-days="${opt}"
                                         class="move-days-opt-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${selected ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white border border-transparent'}">
                                         ${opt} Days
                                     </button>
                                 `;
-                            })
-                            .join('')}
+            })
+            .join('')}
                     </div>
                 </div>
 
-                ${
-                    moveEnabled
-                        ? `<div class="flex items-center gap-1.5 overflow-x-auto pt-0.5">
+                ${moveEnabled
+            ? `<div class="flex items-center gap-1.5 overflow-x-auto pt-0.5">
                                 ${moveDaysList
-                                    .map((d) => {
-                                        const active = d.id === activeDayId;
-                                        return `
+                .map((d) => {
+                    const active = d.id === activeDayId;
+                    return `
                                             <button type="button" data-day-id="${d.id}"
                                                 class="day-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${active ? 'bg-amber-600 border-amber-500 text-white shadow' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
                                                 ${escapeHtml(d.label)}
                                             </button>
                                         `;
-                                    })
-                                    .join('')}
+                })
+                .join('')}
                            </div>`
-                        : ''
-                }
+            : ''
+        }
             </div>
 
             <!-- Drills List / Focus Player -->
             <section id="workout-player-area">
-                ${
-                    dayDrills.length === 0
-                        ? `<div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center text-sm text-slate-400">
+                ${dayDrills.length === 0
+            ? `<div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center text-sm text-slate-400">
                                 No drills assigned for this day yet. A coach can assign drills in Coach Mode.
                            </div>`
-                        : state.session.playerMode === 'focus'
-                          ? renderFocusPlayerHtml(dayDrills, dayProgress, state.session.focusIndex)
-                          : renderChecklistHtml(dayDrills, dayProgress)
-                }
+            : state.session.playerMode === 'focus'
+                ? renderFocusPlayerHtml(dayDrills, dayProgress, state.session.focusIndex)
+                : renderChecklistHtml(dayDrills, dayProgress)
+        }
             </section>
 
             <!-- Daily Readiness Check-In -->
@@ -234,10 +233,10 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
                 <form id="checkin-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <label class="block bg-slate-950/60 border border-slate-800 rounded-2xl p-3">
                         <span class="text-xs font-semibold text-slate-300 flex justify-between">
-                            <span>Knee / Soreness (1-5)</span>
-                            <span id="val-soreness" class="text-brand-400 font-bold">${checkin?.kneeSoreness || 1}</span>
+                            <span>Soreness (1-5)</span>
+                            <span id="val-soreness" class="text-brand-400 font-bold">${checkin?.Soreness || 1}</span>
                         </span>
-                        <input id="input-soreness" type="range" min="1" max="5" value="${checkin?.kneeSoreness || 1}"
+                        <input id="input-soreness" type="range" min="1" max="5" value="${checkin?.Soreness || 1}"
                             class="w-full mt-2 accent-brand-500">
                         <div class="flex justify-between text-[10px] text-slate-500 mt-0.5"><span>Fresh (1)</span><span>Sore (5)</span></div>
                     </label>
@@ -346,6 +345,21 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
         });
     });
 
+    container.querySelectorAll('.block-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const blockTitle = btn.dataset.blockTitle;
+            const groups = groupDrillsByBlock(dayDrills);
+            const match = groups.find(([title]) => title === blockTitle);
+            if (!match) return;
+            const res = toggleBlockCompletion(athlete.id, match[1], activeDayId, dayDrills, dateKey);
+            if (res.completed) {
+                handleDrillToggleResult(res, showToast);
+            } else if (res.changedCount > 0) {
+                showToast(`Deselected ${blockTitle}`);
+            }
+        });
+    });
+
     container.querySelectorAll('.drill-toggle-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             const drillId = btn.dataset.drillId;
@@ -411,26 +425,41 @@ function renderChecklistHtml(dayDrills, dayProgress) {
     return `
         <div class="space-y-3">
             ${groups
-                .map(([blockTitle, items]) => {
-                    const theme = items.find((i) => i.theme)?.theme || '';
-                    return `
+            .map(([blockTitle, items]) => {
+                const theme = items.find((i) => i.theme)?.theme || '';
+                const doneCount = items.filter((i) => Boolean(dayProgress[i.id])).length;
+                const allDone = items.length > 0 && doneCount === items.length;
+                return `
                     <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-2.5">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">${escapeHtml(blockTitle)}</h3>
-                                ${theme ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">${escapeHtml(theme)}</span>` : ''}
+                            <button type="button" data-block-title="${escapeHtml(blockTitle)}"
+                                class="block-toggle-btn flex items-center gap-2.5 text-left flex-1 min-w-0 group"
+                                title="${allDone ? 'Deselect all drills in block' : 'Select all drills in block'}">
+                                <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${allDone ? 'bg-brand-500 border-brand-400 text-slate-950' : doneCount > 0 ? 'bg-brand-500/20 border-brand-400 text-brand-300' : 'border-slate-600 text-transparent group-hover:border-slate-400'}">
+                                    <i class="fa-solid ${allDone ? 'fa-check' : 'fa-minus'} text-[10px]"></i>
+                                </span>
+                                <div class="flex items-center gap-2 flex-wrap min-w-0">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 group-hover:text-white transition">${escapeHtml(blockTitle)}</h3>
+                                    ${theme ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-300 border border-brand-500/30">${escapeHtml(theme)}</span>` : ''}
+                                </div>
+                            </button>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" data-block-title="${escapeHtml(blockTitle)}"
+                                    class="block-toggle-btn text-[11px] font-semibold px-2 py-0.5 rounded-lg border transition ${allDone ? 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+                                    ${allDone ? 'Deselect' : 'Select All'}
+                                </button>
+                                <span class="text-[11px] font-semibold text-slate-500">
+                                    ${doneCount}/${items.length}
+                                </span>
                             </div>
-                            <span class="text-[11px] font-semibold text-slate-500 shrink-0">
-                                ${items.filter((i) => Boolean(dayProgress[i.id])).length}/${items.length}
-                            </span>
                         </div>
                         <div class="space-y-2">
                             ${items.map((drill) => renderDrillRowHtml(drill, Boolean(dayProgress[drill.id]))).join('')}
                         </div>
                     </div>
                 `;
-                })
-                .join('')}
+            })
+            .join('')}
         </div>
     `;
 }
@@ -528,8 +557,8 @@ function renderBadgesStripHtml(athlete) {
             </h2>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 ${BADGE_REGISTRY.map((b) => {
-                    const unlocked = earned.has(b.id);
-                    return `
+        const unlocked = earned.has(b.id);
+        return `
                         <div class="p-3 rounded-2xl border flex items-center gap-2.5 ${unlocked ? b.color : 'bg-slate-950/50 border-slate-800/70 opacity-45'}">
                             <i class="fa-solid ${b.icon} text-base"></i>
                             <div class="min-w-0">
@@ -538,7 +567,7 @@ function renderBadgesStripHtml(athlete) {
                             </div>
                         </div>
                     `;
-                }).join('')}
+    }).join('')}
             </div>
         </section>
     `;
@@ -564,8 +593,8 @@ export function renderWarmupView(container, { openTimerModal, showToast }) {
         items.length === 0
             ? '<p class="text-xs text-slate-500">No items in Warmup & Cooldown sheet tab yet.</p>'
             : items
-                  .map(
-                      (item) => `
+                .map(
+                    (item) => `
                 <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/60 border border-slate-800">
                     <div>
                         <div class="text-sm font-semibold text-white">${escapeHtml(item.text)}</div>
@@ -575,8 +604,8 @@ export function renderWarmupView(container, { openTimerModal, showToast }) {
                     </div>
                 </div>
             `
-                  )
-                  .join('');
+                )
+                .join('');
 
     const moveCount = Number(athlete?.athleticDays) || 0;
     const moveEnabled = moveCount > 0;
@@ -592,14 +621,13 @@ export function renderWarmupView(container, { openTimerModal, showToast }) {
                     </h1>
                     <p class="text-xs text-slate-400">Synced from Lax_DrillsV2 "Warmup &amp; Cooldown" tab</p>
                 </div>
-                ${
-                    athlete
-                        ? `<button id="complete-warmup-btn" type="button" ${warmupDone ? 'disabled' : ''}
+                ${athlete
+            ? `<button id="complete-warmup-btn" type="button" ${warmupDone ? 'disabled' : ''}
                                 class="px-4 py-2 rounded-xl text-xs font-bold transition ${warmupDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-brand-600 hover:bg-brand-500 text-white shadow'}">
                                 ${warmupDone ? 'Completed Today (+10 XP)' : 'Mark Warm-Up Complete (+10 XP)'}
                            </button>`
-                        : ''
-                }
+            : ''
+        }
             </section>
 
             <section class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">

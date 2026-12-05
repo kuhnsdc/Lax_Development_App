@@ -246,6 +246,114 @@ export function toggleDrillCompletion(athleteId, drillId, dayId, dayDrills = [],
     };
 }
 
+export function toggleBlockCompletion(athleteId, blockDrills = [], dayId, dayDrills = [], dateKey = getDateKey()) {
+    const prevState = getState();
+    const athlete = prevState.athletes.find((a) => a.id === athleteId);
+    if (!athlete || blockDrills.length === 0) {
+        return { completed: false, changedCount: 0, xpDelta: 0, dayBonus: false, newlyUnlocked: [], leveledUp: false };
+    }
+
+    const dayProgress = { ...(prevState.progress?.[athleteId]?.[dateKey] || {}) };
+    const allBlockDone = blockDrills.every((d) => Boolean(dayProgress[d.id]));
+    const prevLevel = getLevelInfo(athlete.xp).level;
+    const wasAllDayDone = dayDrills.length > 0 && dayDrills.every((d) => Boolean(dayProgress[d.id]));
+
+    let xpDelta = 0;
+    const changed = [];
+
+    if (allBlockDone) {
+        blockDrills.forEach((d) => {
+            if (dayProgress[d.id]) {
+                const awarded = dayProgress[d.id]?.xpAwarded || XP_RULES.DRILL_COMPLETE;
+                delete dayProgress[d.id];
+                xpDelta -= awarded;
+                changed.push({ drillId: d.id, completed: false, delta: -awarded });
+            }
+        });
+    } else {
+        blockDrills.forEach((d) => {
+            if (!dayProgress[d.id]) {
+                dayProgress[d.id] = {
+                    completedAt: new Date().toISOString(),
+                    xpAwarded: XP_RULES.DRILL_COMPLETE,
+                };
+                xpDelta += XP_RULES.DRILL_COMPLETE;
+                changed.push({ drillId: d.id, completed: true, delta: XP_RULES.DRILL_COMPLETE });
+            }
+        });
+    }
+
+    const nowAllDayDone =
+        !allBlockDone &&
+        !wasAllDayDone &&
+        dayDrills.length > 0 &&
+        dayDrills.every((d) => Boolean(dayProgress[d.id]));
+
+    if (nowAllDayDone) {
+        xpDelta += XP_RULES.DAY_COMPLETE_BONUS;
+    }
+
+    const streakUpdate = allBlockDone ? {} : computeNextStreak(athlete, dateKey);
+    const nextXp = Math.max(0, (athlete.xp || 0) + xpDelta);
+
+    let newlyUnlocked = [];
+    const nextState = setState((curr) => {
+        const nextProgress = {
+            ...curr.progress,
+            [athleteId]: {
+                ...(curr.progress[athleteId] || {}),
+                [dateKey]: dayProgress,
+            },
+        };
+
+        const tempState = { ...curr, progress: nextProgress };
+        const updatedAthletes = curr.athletes.map((a) => {
+            if (a.id !== athleteId) return a;
+            const draftAthlete = { ...a, ...streakUpdate, xp: nextXp };
+            const badgeRes = evaluateNewBadges(draftAthlete, tempState);
+            newlyUnlocked = badgeRes.newlyUnlocked;
+            return { ...draftAthlete, badges: badgeRes.badges };
+        });
+
+        return {
+            ...curr,
+            athletes: updatedAthletes,
+            progress: nextProgress,
+        };
+    });
+
+    const updatedAthlete = nextState.athletes.find((a) => a.id === athleteId);
+    const leveledUp = getLevelInfo(updatedAthlete.xp).level > prevLevel;
+    if (leveledUp || newlyUnlocked.length > 0) {
+        playLevelUp();
+    }
+
+    changed.forEach((item) => {
+        enqueueMutation('logDrill', {
+            athleteId,
+            athleteName: updatedAthlete.name,
+            dateKey,
+            dayId,
+            drillId: item.drillId,
+            completed: item.completed,
+            xpDelta: item.delta,
+            totalXp: updatedAthlete.xp,
+            streak: updatedAthlete.streak,
+            badges: updatedAthlete.badges,
+        });
+    });
+
+    return {
+        completed: !allBlockDone,
+        changedCount: changed.length,
+        xpDelta,
+        dayBonus: nowAllDayDone,
+        newlyUnlocked,
+        leveledUp,
+        newLevel: getLevelInfo(updatedAthlete.xp),
+    };
+}
+
 export function submitDailyCheckin(athleteId, checkinData, dateKey = getDateKey()) {
     const prevState = getState();
     const athlete = prevState.athletes.find((a) => a.id === athleteId);
