@@ -10,7 +10,7 @@ export const BADGE_REGISTRY = [
         name: 'First Rep',
         icon: 'fa-bolt',
         color: 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30',
-        description: 'Complete your first drill in v2',
+        description: 'Complete your first drill',
         check: ({ totalDrills }) => totalDrills >= 1,
     },
     {
@@ -26,7 +26,7 @@ export const BADGE_REGISTRY = [
         name: '7-Day Streak',
         icon: 'fa-fire-flame-curved',
         color: 'text-orange-400 bg-orange-500/15 border-orange-500/30',
-        description: 'Log workouts 7 days in a row',
+        description: 'Log workouts 5 days in a row',
         check: ({ athlete }) => (athlete.bestStreak || 0) >= 7,
     },
     {
