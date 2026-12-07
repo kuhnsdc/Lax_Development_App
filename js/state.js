@@ -98,10 +98,11 @@ function loadState() {
         if (!parsed || typeof parsed !== 'object') return fallback;
 
         const parsedSource = parsed.drillsMeta?.source || 'builtin';
+        const hasStalePre = Array.isArray(parsed.drills) && parsed.drills.some((d) => d.id === 'Pre_01' && d.text === 'Couch stretch');
         const drills =
             Array.isArray(parsed.drills) &&
             parsed.drills.length > 0 &&
-            !(parsedSource === 'builtin' && parsed.drills.length < fallback.drills.length)
+            !(parsedSource === 'builtin' && (parsed.drills.length < fallback.drills.length || hasStalePre))
                 ? parsed.drills
                 : fallback.drills;
         const planAssignments = {

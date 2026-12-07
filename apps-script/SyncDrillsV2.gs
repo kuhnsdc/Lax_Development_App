@@ -27,6 +27,24 @@ function slugifyId(tabName, drillText) {
   return `${clean(tabName)}_${clean(drillText)}`;
 }
 
+function findHeaderColumns(sheet) {
+  const lastCol = Math.max(sheet.getLastColumn(), 1);
+  const headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map((h) => String(h || '').trim().toLowerCase());
+  const findCol = (names, fallbackIdx) => {
+    for (let i = 0; i < names.length; i++) {
+      const idx = headers.indexOf(names[i]);
+      if (idx !== -1) return idx;
+    }
+    return fallbackIdx;
+  };
+  return {
+    lastCol,
+    idIdx: findCol(['drill id', 'id'], 0),
+    blockIdx: findCol(['block / section', 'block', 'section'], 3),
+    drillIdx: findCol(['exercise / drill', 'drill', 'exercise'], 4),
+  };
+}
+
 function onEdit(e) {
   if (!e || !e.range) return;
   const sheet = e.range.getSheet();
@@ -36,8 +54,9 @@ function onEdit(e) {
   const row = e.range.getRow();
   if (row < 2) return;
 
-  const idCell = sheet.getRange(row, 1);
-  const drillText = String(sheet.getRange(row, 8).getValue() || '').trim();
+  const cols = findHeaderColumns(sheet);
+  const idCell = sheet.getRange(row, cols.idIdx + 1);
+  const drillText = String(sheet.getRange(row, cols.drillIdx + 1).getValue() || '').trim();
   if (drillText && !String(idCell.getValue() || '').trim()) {
     idCell.setValue(slugifyId(tabName, drillText));
   }
@@ -48,6 +67,7 @@ function rebuildAllDrills() {
   const allSheet = ss.getSheetByName(ALL_DRILLS_TAB);
   if (!allSheet) return;
 
+  const allCols = Math.max(allSheet.getLastColumn(), 10);
   const consolidated = [];
   ss.getSheets().forEach((sheet) => {
     const name = sheet.getName();
@@ -55,26 +75,29 @@ function rebuildAllDrills() {
     const lastRow = sheet.getLastRow();
     if (lastRow < 2) return;
 
-    const rows = sheet.getRange(2, 1, lastRow - 1, 13).getValues();
+    const cols = findHeaderColumns(sheet);
+    const width = Math.min(cols.lastCol, allCols);
+    const rows = sheet.getRange(2, 1, lastRow - 1, width).getValues();
     rows.forEach((r, idx) => {
-      const drillText = String(r[7] || '').trim();
+      const drillText = String(r[cols.drillIdx] || '').trim();
       if (!drillText) return;
-      if (!String(r[0] || '').trim()) {
+      if (!String(r[cols.idIdx] || '').trim()) {
         const newId = slugifyId(name, drillText);
-        r[0] = newId;
-        sheet.getRange(idx + 2, 1).setValue(newId);
+        r[cols.idIdx] = newId;
+        sheet.getRange(idx + 2, cols.idIdx + 1).setValue(newId);
       }
-      if (!String(r[6] || '').trim()) {
-        r[6] = name;
+      if (!String(r[cols.blockIdx] || '').trim()) {
+        r[cols.blockIdx] = name;
       }
-      consolidated.push(r);
+      while (r.length < allCols) r.push('');
+      consolidated.push(r.slice(0, allCols));
     });
   });
 
   if (allSheet.getLastRow() > 1) {
-    allSheet.getRange(2, 1, allSheet.getLastRow() - 1, 13).clearContent();
+    allSheet.getRange(2, 1, allSheet.getLastRow() - 1, allCols).clearContent();
   }
   if (consolidated.length > 0) {
-    allSheet.getRange(2, 1, consolidated.length, 13).setValues(consolidated);
+    allSheet.getRange(2, 1, consolidated.length, allCols).setValues(consolidated);
   }
 }

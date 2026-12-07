@@ -8,13 +8,15 @@ export const HISTORY_SHEET_URL = `https://docs.google.com/spreadsheets/d/${HISTO
 
 export const ALL_DRILLS_TAB = 'All_Drills';
 export const DRILL_CATEGORY_TABS = [
-    'Plyometrics',
     'Warmup',
     'Cooldown',
+    'Plyometrics',
     'Athletic Movement',
     'Shooting',
+    'Creasecraft',
     'Dodging & Shooting',
     'Stickwork',
+    'Conditioning',
 ];
 
 export const STORAGE_KEY = 'lax_hub_v2_state';
