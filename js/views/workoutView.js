@@ -1,6 +1,6 @@
 // Athlete Interactive Workout Player, Daily Readiness Check-In & Warm-Up View
 
-import { COLOR_TOKENS, DAYS, MOVE_DAYS } from '../config.js';
+import { COLOR_TOKENS, DAYS } from '../config.js';
 import {
     BADGE_REGISTRY,
     completeDailyWarmup,
@@ -20,13 +20,6 @@ import {
 import { setTimerDuration } from '../timer.js';
 
 const collapsedWorkoutBlocks = new Set();
-
-function getAvailableDaysForAthlete(athlete) {
-    const moveCount = Number(athlete?.athleticDays) || 0;
-    const clampedMoveCount = moveCount > 0 ? Math.min(moveCount, MOVE_DAYS.length) : 0;
-    const moves = clampedMoveCount > 0 ? MOVE_DAYS.slice(0, clampedMoveCount) : [];
-    return [...DAYS, ...moves];
-}
 
 function groupDrillsByBlock(drills) {
     const map = new Map();
@@ -59,10 +52,9 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
     const dateKey = getDateKey();
     const tok = COLOR_TOKENS[athlete.color] || COLOR_TOKENS.emerald;
     const lvl = getLevelInfo(athlete.xp);
-    const availableDays = getAvailableDaysForAthlete(athlete);
-    const activeDayId = availableDays.some((d) => d.id === state.session.selectedDayId)
+    const activeDayId = DAYS.some((d) => d.id === state.session.selectedDayId)
         ? state.session.selectedDayId
-        : availableDays[0].id;
+        : DAYS[0].id;
 
     const dayDrills = getDayDrillsForAthlete(athlete, activeDayId, state);
     const dayProgress = state.progress?.[athlete.id]?.[dateKey] || {};
@@ -70,11 +62,6 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
     const pct = dayDrills.length > 0 ? Math.round((completedCount / dayDrills.length) * 100) : 0;
     const checkin = state.checkins?.[athlete.id]?.[dateKey] || null;
     const warmupDone = Boolean(state.warmupLogs?.[athlete.id]?.[dateKey]);
-
-    const moveCount = Number(athlete?.athleticDays) || 0;
-    const moveEnabled = moveCount > 0;
-    const activeMoveOption = moveCount === 3 ? 3 : athlete?.preferredAthleticDays === 3 ? 3 : 2;
-    const moveDaysList = moveEnabled ? MOVE_DAYS.slice(0, moveCount === 3 ? 3 : moveCount === 4 ? 4 : 2) : [];
 
     container.innerHTML = `
         <div class="space-y-4 animate-pop-in">
@@ -134,14 +121,14 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
             </section>
 
             <!-- Day Tabs & Player Mode Toggle -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex-1 grid grid-cols-5 gap-2">
                     ${DAYS
             .map((d) => {
                 const active = d.id === activeDayId;
                 return `
                                 <button type="button" data-day-id="${d.id}"
-                                    class="day-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${active ? 'bg-brand-600 border-brand-500 text-white shadow' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">
+                                    class="day-tab-btn w-full px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-center whitespace-nowrap border transition ${active ? 'bg-brand-600 border-brand-500 text-white shadow' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">
                                     ${escapeHtml(d.short)}
                                 </button>
                             `;
@@ -149,63 +136,16 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
             .join('')}
                 </div>
 
-                <div class="inline-flex bg-slate-900 border border-slate-800 rounded-xl p-1">
+                <div class="inline-flex self-end sm:self-auto bg-slate-900 border border-slate-800 rounded-xl p-1 shrink-0">
                     <button type="button" data-player-mode="checklist"
-                        class="player-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.session.playerMode === 'checklist' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}">
+                        class="player-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${state.session.playerMode === 'checklist' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}">
                         <i class="fa-solid fa-list-check mr-1"></i>Checklist
                     </button>
                     <button type="button" data-player-mode="focus"
-                        class="player-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.session.playerMode === 'focus' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}">
+                        class="player-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${state.session.playerMode === 'focus' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'}">
                         <i class="fa-solid fa-play mr-1"></i>Focus
                     </button>
                 </div>
-            </div>
-
-            <!-- Optional Add-On: Movement Mechanics & Speed -->
-            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl px-3.5 py-2.5 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label for="move-addon-checkbox" class="flex items-center gap-2.5 cursor-pointer select-none">
-                        <input id="move-addon-checkbox" type="checkbox" ${moveEnabled ? 'checked' : ''}
-                            class="w-4 h-4 rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500/40 cursor-pointer">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-bold text-slate-200">Movement Mechanics &amp; Speed</span>
-                            <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                                Optional Add-On
-                            </span>
-                        </div>
-                    </label>
-
-                    <div class="inline-flex items-center bg-slate-950 border border-slate-800 rounded-xl p-0.5 gap-0.5 ${moveEnabled ? '' : 'opacity-60'}">
-                        ${[2, 3]
-            .map((opt) => {
-                const selected = activeMoveOption === opt && moveEnabled;
-                return `
-                                    <button type="button" data-move-days="${opt}"
-                                        class="move-days-opt-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${selected ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-400 hover:text-white border border-transparent'}">
-                                        ${opt} Days
-                                    </button>
-                                `;
-            })
-            .join('')}
-                    </div>
-                </div>
-
-                ${moveEnabled
-            ? `<div class="flex items-center gap-1.5 overflow-x-auto pt-0.5">
-                                ${moveDaysList
-                .map((d) => {
-                    const active = d.id === activeDayId;
-                    return `
-                                            <button type="button" data-day-id="${d.id}"
-                                                class="day-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition ${active ? 'bg-amber-600 border-amber-500 text-white shadow' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
-                                                ${escapeHtml(d.label)}
-                                            </button>
-                                        `;
-                })
-                .join('')}
-                           </div>`
-            : ''
-        }
             </div>
 
             <!-- Drills List / Focus Player -->
@@ -292,48 +232,6 @@ export function renderWorkoutView(container, { openTimerModal, showToast }) {
                 ...prev,
                 session: { ...prev.session, selectedDayId: nextDay, focusIndex: 0 },
             }));
-        });
-    });
-
-    document.getElementById('move-addon-checkbox')?.addEventListener('change', (e) => {
-        const checked = Boolean(e.target.checked);
-        setState((prev) => {
-            const curAth = prev.athletes.find((a) => a.id === athlete.id);
-            const prevCount = Number(curAth?.athleticDays) || 0;
-            const preferred = curAth?.preferredAthleticDays === 3 ? 3 : prevCount === 3 ? 3 : 2;
-            const nextAthleticDays = checked ? preferred : 0;
-            const resettingDay = !checked && String(prev.session.selectedDayId || '').startsWith('am_');
-            return {
-                ...prev,
-                athletes: prev.athletes.map((a) =>
-                    a.id === athlete.id
-                        ? { ...a, athleticDays: nextAthleticDays, preferredAthleticDays: preferred }
-                        : a
-                ),
-                session: resettingDay
-                    ? { ...prev.session, selectedDayId: DAYS[0].id, focusIndex: 0 }
-                    : prev.session,
-            };
-        });
-    });
-
-    container.querySelectorAll('.move-days-opt-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const days = Number(btn.dataset.moveDays) === 3 ? 3 : 2;
-            setState((prev) => {
-                const needClampDay = days === 2 && prev.session.selectedDayId === 'am_day3';
-                return {
-                    ...prev,
-                    athletes: prev.athletes.map((a) =>
-                        a.id === athlete.id
-                            ? { ...a, athleticDays: days, preferredAthleticDays: days }
-                            : a
-                    ),
-                    session: needClampDay
-                        ? { ...prev.session, selectedDayId: 'am_day2', focusIndex: 0 }
-                        : prev.session,
-                };
-            });
         });
     });
 
@@ -637,11 +535,6 @@ export function renderWarmupView(container, { openTimerModal, showToast }) {
             `
                 )
                 .join('');
-
-    const moveCount = Number(athlete?.athleticDays) || 0;
-    const moveEnabled = moveCount > 0;
-    const activeMoveOption = moveCount === 3 ? 3 : athlete?.preferredAthleticDays === 3 ? 3 : 2;
-    const moveDaysList = moveEnabled ? MOVE_DAYS.slice(0, moveCount === 3 ? 3 : moveCount === 4 ? 4 : 2) : [];
 
     container.innerHTML = `
         <div class="space-y-4 animate-pop-in">

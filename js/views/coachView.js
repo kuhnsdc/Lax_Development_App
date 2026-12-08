@@ -5,7 +5,6 @@ import {
     DAYS,
     DRILLS_SHEET_URL,
     HISTORY_SHEET_URL,
-    MOVE_DAYS,
     POSITIONS,
 } from '../config.js';
 import { countTotalCompletedDrills, getLevelInfo } from '../gamification.js';
@@ -302,7 +301,7 @@ function getSectionPresets(drills) {
 
 function renderScheduleBuilderTab(body, state, showToast) {
     const categories = ['All', ...new Set(state.drills.map((d) => d.category).filter(Boolean))];
-    const allDays = [...DAYS, ...MOVE_DAYS];
+    const allDays = DAYS;
     const sections = getSectionsForTarget(state, scheduleTarget, scheduleDayId);
     const byId = new Map(state.drills.map((d) => [d.id, d]));
     const totalDrills = sections.reduce((sum, s) => sum + (s.drillIds?.length || 0), 0);
@@ -628,7 +627,7 @@ function renderRosterTab(body, state, openModal, closeModal, showToast) {
                                     <span class="w-3 h-3 rounded-full ${tok.dot}"></span>
                                     <div>
                                         <div class="text-sm font-bold text-white">${escapeHtml(a.name)}</div>
-                                        <div class="text-xs text-slate-400">${escapeHtml(a.position)} • Move Days: ${a.athleticDays || 0} • PIN: ${a.pin ? 'Set' : 'None'}</div>
+                                        <div class="text-xs text-slate-400">${escapeHtml(a.position)} • PIN: ${a.pin ? 'Set' : 'None'}</div>
                                     </div>
                                 </div>
                                 <div class="flex gap-2">
@@ -675,15 +674,8 @@ function openAthleteEditor(athlete, openModal, closeModal, showToast) {
                         ${Object.entries(COLOR_TOKENS).map(([k, v]) => `<option value="${k}" ${athlete?.color === k ? 'selected' : ''}>${v.label}</option>`).join('')}
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <input id="ath-pin" type="text" inputmode="numeric" maxlength="6" value="${escapeHtml(athlete?.pin || '')}" placeholder="Optional 4-digit PIN"
-                        class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
-                    <select id="ath-move" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
-                        <option value="0" ${(athlete?.athleticDays || 0) === 0 ? 'selected' : ''}>0 Move Days</option>
-                        <option value="2" ${athlete?.athleticDays === 2 ? 'selected' : ''}>2 Move Days</option>
-                        <option value="3" ${athlete?.athleticDays === 3 ? 'selected' : ''}>3 Move Days</option>
-                    </select>
-                </div>
+                <input id="ath-pin" type="text" inputmode="numeric" maxlength="6" value="${escapeHtml(athlete?.pin || '')}" placeholder="Optional 4-digit PIN"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white">
                 <div class="flex gap-2 pt-2">
                     <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold">Save</button>
                     ${isEdit && getState().athletes.length > 1 ? `<button id="ath-delete-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600/20 text-rose-300 border border-rose-500/30 text-sm font-bold">Delete</button>` : ''}
@@ -708,19 +700,15 @@ function openAthleteEditor(athlete, openModal, closeModal, showToast) {
         const position = document.getElementById('ath-pos').value;
         const color = document.getElementById('ath-color').value;
         const pin = document.getElementById('ath-pin').value.trim();
-        const athleticDays = Number(document.getElementById('ath-move').value) || 0;
-        const preferredAthleticDays = athleticDays === 3 ? 3 : athleticDays === 2 ? 2 : athlete?.preferredAthleticDays || 2;
 
         const record = isEdit
-            ? { ...athlete, name, position, color, pin, athleticDays, preferredAthleticDays }
+            ? { ...athlete, name, position, color, pin }
             : {
                   id: `ath_${Date.now()}`,
                   name,
                   position,
                   color,
                   pin,
-                  athleticDays,
-                  preferredAthleticDays,
                   xp: 0,
                   streak: 0,
                   bestStreak: 0,
