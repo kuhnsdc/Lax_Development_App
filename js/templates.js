@@ -80,28 +80,27 @@ export const FALLBACK_DRILLS = [
     { id: 'Post_02', category: 'Cooldown', theme: 'Cooldown', badge: 'Low Impact', block: 'Post-Workout Cool-Down', text: 'Figure-4 Glute Stretch', sets: '2', reps: '', duration: '60s hold', restSec: '', note: '' },
     { id: 'Post_03', category: 'Cooldown', theme: 'Cooldown', badge: 'Low Impact', block: 'Post-Workout Cool-Down', text: 'Calf & Hamstring Static Stretch', sets: '2', reps: '', duration: '60s hold', restSec: '', note: '' },
     // Plyometrics
-    { id: 'Ply_01', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Skaters', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_02', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'In & Hops', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_03', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Basic to Split Hops', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_04', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Alt. Single Leg Hops', sets: '4', reps: '15', duration: '', restSec: '', note: '' },
-    { id: 'Ply_05', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Squat Jumps', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_06', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Banded Scissors', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_07', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Pogos', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_08', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Standing A-Skips', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_09', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Tuck Jumps', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_10', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Banded Squat Kicks', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    { id: 'Ply_11', category: 'Plyometrics', theme: 'Dynamic Prep', badge: 'High Intensity', block: 'Plyometrics', text: 'Banded Squat Walk', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
-    // Athletic Movement
-    { id: 'AM_01', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Drop Squat', sets: '1', reps: '5', duration: '', restSec: '', note: '' },
-    { id: 'AM_02', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Squat Jumps', sets: '1', reps: '5', duration: '', restSec: '', note: '' },
-    { id: 'AM_03', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Single Leg Bound (Distance)', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
-    { id: 'AM_04', category: 'Athletic Movement', theme: 'I am Speed', badge: 'Low Impact', block: 'Movement Mechanics & Speed', text: 'Jog 15 Yards', sets: '3', reps: '15 yds', duration: '', restSec: '', note: '' },
-    { id: 'AM_05', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Jog, Sprint, Jog', sets: '3', reps: '30 yds', duration: '', restSec: '', note: '' },
-    { id: 'AM_06', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Sprint 15 Yards', sets: '3', reps: '15yds', duration: '', restSec: '', note: '' },
-    { id: 'AM_07', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Crossover to High Knee Extension', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
-    { id: 'AM_08', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Crossover to Acceleration (5 yds)', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
-    { id: 'AM_9', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: 'Crossover, Accel, Decel, Breakdown', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
-    { id: 'AM_10', category: 'Athletic Movement', theme: 'I am Speed', badge: 'High Intensity', block: 'Movement Mechanics & Speed', text: '5 Yd, 10 Yd Shuttle Run', sets: '1', reps: '3', duration: '', restSec: '', note: '' },
+    { id: 'Ply_01', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Skaters', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_02', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'In & Hops', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_03', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Basic to Split Hops', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_04', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Alt. Single Leg Hops', sets: '4', reps: '15', duration: '', restSec: '', note: '' },
+    { id: 'Ply_05', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Squat Jumps', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_06', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Banded Scissors', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_07', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Pogos', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_08', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Standing A-Skips', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_09', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Tuck Jumps', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_10', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Banded Squat Kicks', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_11', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Banded Squat Walk', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_12', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Cossack Squats', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_13', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Lateral Bounds', sets: '3', reps: '20', duration: '', restSec: '', note: '' },
+    { id: 'Ply_14', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Single Leg Bound (Distance)', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'Ply_15', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Jog 15 Yards', sets: '3', reps: '15 yds', duration: '', restSec: '', note: '' },
+    { id: 'Ply_16', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Jog, Sprint, Jog', sets: '3', reps: '30 yds', duration: '', restSec: '', note: '' },
+    { id: 'Ply_17', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Sprint 15 Yards', sets: '3', reps: '15yds', duration: '', restSec: '', note: '' },
+    { id: 'Ply_18', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Crossover to High Knee Extension', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'Ply_19', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Crossover to Acceleration (5 yds)', sets: '5', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'Ply_20', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: 'Crossover, Accel, Decel, Breakdown', sets: '2', reps: '5', duration: '', restSec: '', note: '' },
+    { id: 'Ply_21', category: 'Plyometrics', theme: 'I am Speed', badge: 'High Intensity', block: 'Plyometrics', text: '5 Yd, 10 Yd Shuttle Run', sets: '1', reps: '3', duration: '', restSec: '', note: '' },
     // Shooting
     { id: 'Sh_01', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'High Intensity', block: 'Shooting', text: 'Step-Down Power Shooting', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Feed from X' },
     { id: 'Sh_02', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'Low Impact', block: 'Shooting', text: 'Stationary 8M Power Shots', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
@@ -112,10 +111,11 @@ export const FALLBACK_DRILLS = [
     { id: 'Sh_07', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'High Intensity', block: 'Shooting', text: 'Ground Ball to Side Arm Shots', sets: '2', reps: '25R / 25L', duration: '', restSec: '', note: '' },
     { id: 'Sh_08', category: 'Shooting', theme: 'Becoming a Badass Shooter', badge: 'High Intensity', block: 'Shooting', text: 'Exhausted Free-Position Precision Shots', sets: '2', reps: '20R / 20L', duration: '', restSec: '', note: '' },
     // Creasecraft
-    { id: 'CC_01', category: 'Creasecraft', theme: 'Crease Craft', badge: 'Low Impact', block: 'Dominate around the Crease', text: 'Backside Cuts', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
+    { id: 'CC_01', category: 'Creasecraft', theme: 'Crease Craft', badge: 'Low Impact', block: 'Dominate around the Crease', text: 'Backside Cuts', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Flash across crease low-to-high' },
     { id: 'CC_02', category: 'Creasecraft', theme: 'Crease Craft', badge: 'Low Impact', block: 'Dominate around the Crease', text: 'Quick Stick Crease Finishing', sets: '2', reps: '40R / 40L', duration: '', restSec: '', note: '' },
     { id: 'CC_03', category: 'Creasecraft', theme: 'Crease Craft', badge: 'High Intensity', block: 'Dominate around the Crease', text: 'Crease Roll & Pop Power Shots', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Roll dummy, pop to space, blast' },
-    { id: 'CC_04', category: 'Creasecraft', theme: 'Crease Craft', badge: 'High Intensity', block: 'Dominate around the Crease', text: 'Backside Cuts', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Flash across crease low-to-high' },
+    { id: 'CC_04', category: 'Creasecraft', theme: 'Crease Craft', badge: 'High Intensity', block: 'Dominate around the Crease', text: 'Crease Ground balls to BTB', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: 'Anything goes, get the ball on net' },
+    { id: 'CC_05', category: 'Creasecraft', theme: 'Crease Craft', badge: 'High Intensity', block: 'Dominate around the Crease', text: 'Crease Finishing', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
     // Dodging & Shooting
     { id: 'DS_01', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Dodging Dummies from X', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
     { id: 'DS_02', category: 'Dodging & Shooting', theme: 'Becoming an Awesome Dodger', badge: 'High Intensity', block: 'Dodging & Shooting on the Run', text: 'Sweeping Power Dodge', sets: '2', reps: '30R / 30L', duration: '', restSec: '', note: '' },
@@ -248,7 +248,6 @@ export function buildDefaultPlanSections(drills) {
     const crease = byCat('Creasecraft');
     const dodge = byCat('Dodging & Shooting');
     const plyo = byCat('Plyometrics');
-    const move = byCat('Athletic Movement');
     const cond = byCat('Conditioning');
 
     const wrap = (dayKey, middle) => {
@@ -267,7 +266,7 @@ export function buildDefaultPlanSections(drills) {
             makeSectionFromDrills('mon_cond', cond.slice(0, 2), 'Conditioning', 'Transition Wins Games', 'Conditioning'),
         ]),
         tuesday: wrap('tue', [
-            makeSectionFromDrills('tue_plyo', plyo.slice(0, 4), 'Plyometrics', 'Dynamic Prep', 'Plyometrics'),
+            makeSectionFromDrills('tue_plyo', plyo.slice(0, 4), 'Plyometrics', 'I am Speed', 'Plyometrics'),
             makeSectionFromDrills('tue_dodge', dodge.slice(0, 3), 'Dodging & Shooting on the Run', 'Becoming an Awesome Dodger', 'Dodging & Shooting'),
             makeSectionFromDrills('tue_crease', crease.slice(0, 2), 'Dominate around the Crease', 'Crease Craft', 'Creasecraft'),
         ]),
@@ -277,30 +276,15 @@ export function buildDefaultPlanSections(drills) {
             makeSectionFromDrills('wed_cond', cond.slice(1, 3), 'Conditioning', 'Transition Wins Games', 'Conditioning'),
         ]),
         thursday: wrap('thu', [
-            makeSectionFromDrills('thu_plyo', plyo.slice(4, 8), 'Plyometrics', 'Dynamic Prep', 'Plyometrics'),
+            makeSectionFromDrills('thu_plyo', plyo.slice(4, 8), 'Plyometrics', 'I am Speed', 'Plyometrics'),
             makeSectionFromDrills('thu_dodge', dodge.slice(3, 7), 'Dodging & Shooting on the Run', 'Becoming an Awesome Dodger', 'Dodging & Shooting'),
-            makeSectionFromDrills('thu_crease', crease.slice(2, 4), 'Dominate around the Crease', 'Crease Craft', 'Creasecraft'),
+            makeSectionFromDrills('thu_crease', crease.slice(2, 5), 'Dominate around the Crease', 'Crease Craft', 'Creasecraft'),
         ]),
         friday: wrap('fri', [
             makeSectionFromDrills('fri_stick', stick.slice(0, 2), 'Stick Skills', 'Stick Wizard', 'Stickwork'),
             makeSectionFromDrills('fri_shoot', shoot.slice(5, 8), 'Shooting', 'Becoming a Badass Shooter', 'Shooting'),
             makeSectionFromDrills('fri_crease', crease, 'Dominate around the Crease', 'Crease Craft', 'Creasecraft'),
             makeSectionFromDrills('fri_cond', cond, 'Conditioning', 'Transition Wins Games', 'Conditioning'),
-        ]),
-        am_day1: wrap('am1', [
-            makeSectionFromDrills('am1_move', move.slice(0, 4), 'Movement Mechanics & Speed', 'I am Speed', 'Athletic Movement'),
-        ]),
-        am_day2: wrap('am2', [
-            makeSectionFromDrills('am2_move', move.slice(3, 7), 'Movement Mechanics & Speed', 'I am Speed', 'Athletic Movement'),
-            makeSectionFromDrills('am2_plyo', plyo.slice(0, 3), 'Plyometrics', 'Dynamic Prep', 'Plyometrics'),
-        ]),
-        am_day3: wrap('am3', [
-            makeSectionFromDrills('am3_move', move.slice(6, 10), 'Movement Mechanics & Speed', 'I am Speed', 'Athletic Movement'),
-            makeSectionFromDrills('am3_cond', cond.slice(0, 2), 'Conditioning', 'Transition Wins Games', 'Conditioning'),
-        ]),
-        am_day4: wrap('am4', [
-            makeSectionFromDrills('am4_plyo', plyo.slice(0, 4), 'Plyometrics', 'Dynamic Prep', 'Plyometrics'),
-            makeSectionFromDrills('am4_move', move.slice(0, 3), 'Movement Mechanics & Speed', 'I am Speed', 'Athletic Movement'),
         ]),
     };
 }

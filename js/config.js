@@ -11,12 +11,13 @@ export const DRILL_CATEGORY_TABS = [
     'Warmup',
     'Cooldown',
     'Plyometrics',
-    'Athletic Movement',
     'Shooting',
     'Creasecraft',
     'Dodging & Shooting',
     'Stickwork',
     'Conditioning',
+    'Defense',
+    'Goalie',
 ];
 
 export const STORAGE_KEY = 'lax_hub_v2_state';

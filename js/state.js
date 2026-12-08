@@ -99,10 +99,11 @@ function loadState() {
 
         const parsedSource = parsed.drillsMeta?.source || 'builtin';
         const hasStalePre = Array.isArray(parsed.drills) && parsed.drills.some((d) => d.id === 'Pre_01' && d.text === 'Couch stretch');
+        const hasLegacyAm = Array.isArray(parsed.drills) && parsed.drills.some((d) => d.category === 'Athletic Movement');
         const drills =
             Array.isArray(parsed.drills) &&
             parsed.drills.length > 0 &&
-            !(parsedSource === 'builtin' && (parsed.drills.length < fallback.drills.length || hasStalePre))
+            !(parsedSource === 'builtin' && (parsed.drills.length < fallback.drills.length || hasStalePre || hasLegacyAm))
                 ? parsed.drills
                 : fallback.drills;
         const planAssignments = {
